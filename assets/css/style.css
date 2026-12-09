@@ -187,19 +187,27 @@ section{position:relative}
 :root[data-theme="dark"] .theme-switch .ts-ind{transform:translateX(100%);background:var(--sky)}
 :root[data-theme="dark"] .theme-switch button[aria-pressed="true"]{color:var(--ink)}
 
-/* mobile sheet */
-.mnav{position:fixed;inset:0;z-index:102;background:var(--sky);color:var(--ink);padding:88px var(--gut) 32px;overflow-y:auto;transform:translateY(-100%);transition:transform .55s cubic-bezier(.76,0,.24,1);visibility:hidden}
-.mnav.open{transform:none;visibility:visible}
-.mnav-close{position:absolute;top:16px;right:var(--gut)}
-.mnav details{border-bottom:2px solid var(--ink)}
-.mnav summary,.mnav > a{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font:700 34px/1 var(--f-display);list-style:none;text-decoration:none;cursor:pointer}
-.mnav > a{border-bottom:2px solid var(--ink)}
+/* mobile menu: small dropdown card under the menu button */
+.mnav{position:fixed;z-index:102;top:84px;right:var(--gut);width:min(320px,calc(100vw - var(--gut)*2));max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;
+  padding:6px 16px 16px;border-radius:var(--r-lg);border:var(--bw) solid var(--line)!important;color:var(--text);box-shadow:6px 6px 0 var(--shadow)!important;
+  transform-origin:top right;transform:translateY(-10px) scale(.94);opacity:0;visibility:hidden;transition:transform .35s var(--spring),opacity .2s,visibility 0s .35s}
+@supports (backdrop-filter:blur(1px)){.mnav.glass{background:rgb(255 255 255 / .92)}:root[data-theme="dark"] .mnav.glass{background:rgb(42 36 30 / .94)}}
+.mnav.open{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.mnav details,.mnav > a{border-bottom:1.5px dashed var(--glass-line)}
+.mnav summary,.mnav > a{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:6px 0;font:700 20px/1 var(--f-display);list-style:none;text-decoration:none;cursor:pointer}
 .mnav summary::-webkit-details-marker{display:none}
-.mnav summary svg{width:22px;height:22px;transition:transform .3s}
+.mnav summary svg{width:18px;height:18px;transition:transform .3s var(--spring)}
 .mnav details[open] summary svg{transform:rotate(45deg)}
-.mnav details a{display:block;padding:10px 0 10px 4px;font:600 20px var(--f-display);text-decoration:none}
-.mnav details div{padding-bottom:14px}
-.mnav-foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.mnav details div{padding:0 0 10px;display:grid;gap:2px}
+.mnav details a{display:block;padding:9px 10px;border-radius:8px;font:600 16px var(--f-display);text-decoration:none}
+.mnav details a:hover,.mnav details a:focus-visible{background:var(--butter);color:var(--ink)}
+.mnav-foot{margin-top:14px;display:flex;gap:10px;align-items:center}
+.mnav-foot .theme-switch{width:118px;flex:none}
+.mnav-foot .btn{flex:1;min-height:44px;padding:8px 12px;font-size:16px}
+.menu-toggle .ic-x{display:none}
+.menu-toggle[aria-expanded="true"] .ic-x{display:block}
+.menu-toggle[aria-expanded="true"] .ic-bars{display:none}
+@media (max-width:560px){.mnav{top:76px}}
 
 /* =========================================================
    HERO (home)

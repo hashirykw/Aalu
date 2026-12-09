@@ -92,12 +92,13 @@
   });
   document.addEventListener("click", e => { if (!e.target.closest("[data-dd]")) $$("[data-dd]").forEach(li => { $(".dropdown", li).classList.remove("open"); $(".nav-link", li).setAttribute("aria-expanded", "false"); }); });
 
-  /* mobile sheet */
-  const mnav = $(".mnav");
-  const mOpen = v => { mnav?.classList.toggle("open", v); $(".menu-toggle")?.setAttribute("aria-expanded", String(v)); document.documentElement.style.overflow = v ? "hidden" : ""; if (v) $(".mnav-close", mnav)?.focus(); };
-  $(".menu-toggle")?.addEventListener("click", () => mOpen(true));
-  $(".mnav-close")?.addEventListener("click", () => mOpen(false));
+  /* mobile menu: small dropdown card */
+  const mnav = $(".mnav"), mtog = $(".menu-toggle");
+  const mOpen = v => { mnav?.classList.toggle("open", v); mtog?.setAttribute("aria-expanded", String(v)); if (v) $("summary,a", mnav)?.focus({ preventScroll: true }); };
+  mtog?.addEventListener("click", e => { e.stopPropagation(); mOpen(!mnav.classList.contains("open")); });
   $$(".mnav a").forEach(a => a.addEventListener("click", () => mOpen(false)));
+  document.addEventListener("click", e => { if (mnav?.classList.contains("open") && !mnav.contains(e.target)) mOpen(false); });
+  addEventListener("resize", () => { if (innerWidth > 1080) mOpen(false); });
 
   /* ---------------- overlays ---------------- */
   const overlay = $(".overlay");
@@ -120,7 +121,7 @@
   window.aaluShow = showLayer;
   overlay?.addEventListener("click", () => closeLayer());
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (openLayer) closeLayer(); else if (mnav?.classList.contains("open")) mOpen(false); else if (chat?.classList.contains("open")) chatOpen(false); }
+    if (e.key === "Escape") { if (openLayer) closeLayer(); else if (mnav?.classList.contains("open")) { mOpen(false); mtog?.focus(); } else if (chat?.classList.contains("open")) chatOpen(false); }
     if (e.key === "Tab" && openLayer) {
       const f = $$('button,a[href],input,textarea,[tabindex]:not([tabindex="-1"])', openLayer).filter(x => x.offsetParent);
       if (!f.length) return;

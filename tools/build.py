@@ -6,7 +6,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
 SITE = "https://aalu.nexlyr.solutions"
-V = "4"  # bump to bust OG / asset caches
+V = "5"  # bump to bust OG / asset caches
 
 CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
@@ -48,13 +48,12 @@ def header(active):
       {theme_switch()}
       <button class="icon-btn cart-btn" type="button" data-cart-open aria-label="Open your cart">{BAG}<span class="cart-count" aria-live="polite">0</span></button>
       <a class="btn btn-sky order-cta" href="menu.html">Aalu lelo</a>
-      <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">{BURGER}</button>
+      <button class="icon-btn menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span class="ic-bars">{BURGER}</span><span class="ic-x">{X}</span></button>
     </div>
   </nav>
 </header>
-<div class="mnav" role="dialog" aria-modal="true" aria-label="Menu">
-  <button class="icon-btn mnav-close" type="button" aria-label="Close menu">{X}</button>
-  <details open><summary>Menu {PLUS}</summary><div>{"".join(f'<a href="{h}">{t}</a>' for h,_,t,_ in MENU_DD)}<a href="menu.html">Full menu</a></div></details>
+<div class="mnav glass" id="mnav" aria-label="Menu">
+  <details><summary>Menu {PLUS}</summary><div>{"".join(f'<a href="{h}">{t}</a>' for h,_,t,_ in MENU_DD)}<a href="menu.html">Full menu</a></div></details>
   <details><summary>Mashal {PLUS}</summary><div>{"".join(f'<a href="{h}">{t}</a>' for h,_,t,_ in MASHAL_DD)}</div></details>
   <a href="visit.html">Visit</a>
   <a href="order.html">Checkout</a>
