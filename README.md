@@ -1,6 +1,6 @@
 # Aalu 🥔
 
-**Instagram:** [@aalu_co](https://instagram.com/aalu_co) · **Category:** Restaurant · **Bio:** "We make burgers too"
+**Instagram:** [@aalu_co](https://instagram.com/aalu_co) · **Category:** Restaurant · **Bio:** "We make burgers too" · **Domain:** [aalu.nexlyr.solutions](https://aalu.nexlyr.solutions/) (Nexlyr client, not live as of 9 Dec 2026)
 
 Working repo for the Aalu brand: logo, reference screenshots, the reels posted so far, and content planning.
 **This repo is not a website.**
