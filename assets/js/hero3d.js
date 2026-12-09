@@ -1,4 +1,5 @@
-/* Aalu hero: a 3D version of the logo potato with orbiting fries.
+/* Aalu hero: the logo potato in 3D, sitting on a yellow potato bun, fries floating round it.
+   Flat cartoon (toon) shading + ink outlines so it matches the hand-drawn logo.
    Lazy-loaded after the preloader; pauses off-screen; static poster for reduced motion / low power. */
 const stage = document.querySelector(".stage3d");
 const sayEl = document.querySelector(".stage-say");
@@ -19,7 +20,7 @@ function boot() {
 }
 if (document.querySelector(".preloader:not([hidden])")) document.addEventListener("aalu:ready", boot, { once: true });
 else boot();
-stage?.addEventListener("click", e => { if (!stage.classList.contains("ready")) speak(); });
+stage?.addEventListener("click", () => { if (!stage.classList.contains("ready")) speak(); });
 
 function init(THREE) {
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
@@ -27,165 +28,165 @@ function init(THREE) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(W(), H());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
   stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, W() / H(), 0.1, 50);
-  camera.position.set(0, 0.25, 7.2);
+  const camera = new THREE.PerspectiveCamera(30, W() / H(), 0.1, 60);
+  const look = new THREE.Vector3(0, -0.15, 0);
 
-  /* lights: warm key, sky rim, soft fill */
-  scene.add(new THREE.HemisphereLight(0xdff3fb, 0x917859, 1.15));
-  const key = new THREE.DirectionalLight(0xfff3d6, 2.1); key.position.set(3, 4, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x28abe3, 2.2); rim.position.set(-4, 2, -3); scene.add(rim);
-  const fill = new THREE.PointLight(0xfeef90, 6, 12); fill.position.set(-2.5, -1.5, 3); scene.add(fill);
+  /* lights: toon materials read these as flat steps */
+  scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 4, 5); scene.add(key);
 
-  /* noise */
+  /* 3-step toon ramp, like a hand-shaded drawing */
+  const ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+  ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  const toon = color => new THREE.MeshToonMaterial({ color, gradientMap: ramp });
+  const INK = 0x1e1a16;
+  const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+  const outlined = (geo, mat, t = 0.045) => {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(geo, mat);
+    geo.computeBoundingSphere();
+    const o = new THREE.Mesh(geo, inkMat); o.scale.setScalar(1 + t / Math.max(0.2, geo.boundingSphere.radius));
+    g.add(m, o); g.userData.mesh = m; return g;
+  };
+
+  /* soft noise for a hand-made lumpy shape (no speckles: the logo is flat) */
   const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
   const lerp = (a, b, t) => a + (b - a) * t, fade = t => t * t * (3 - 2 * t);
-  function noise(x, y, z) {
-    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
-    const n = (i, j, k) => hash(xi + i, yi + j, zi + k);
+  const noise = (x, y, z) => {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi), n = (i, j, k) => hash(xi + i, yi + j, zi + k);
     return lerp(lerp(lerp(n(0,0,0), n(1,0,0), xf), lerp(n(0,1,0), n(1,1,0), xf), yf), lerp(lerp(n(0,0,1), n(1,0,1), xf), lerp(n(0,1,1), n(1,1,1), xf), yf), zf) * 2 - 1;
+  };
+
+  const world = new THREE.Group(); scene.add(world);
+
+  /* ---- the bun he sits on ---- */
+  const prof = [[0, 0.3], [0.5, 0.29], [0.9, 0.24], [1.15, 0.14], [1.27, 0], [1.25, -0.12], [1.15, -0.2], [0.6, -0.24], [0, -0.24]].reverse().map(([x, y]) => new THREE.Vector2(x, y));
+  const bunGeo = new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(40), 80);
+  const bun = outlined(bunGeo, toon(0xf6d04d), 0.05);
+  bun.position.y = -1.25; world.add(bun);
+  const seed = toon(0xfff8d6);
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + hash(i, 1, 1) * 0.3, r = 0.55 + hash(i, 2, 2) * 0.55;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), seed);
+    s.position.set(Math.cos(a) * r, -1.25 + 0.3 - 0.08 * (r / 1.15) ** 2 - (r > 0.9 ? 0.06 : 0), Math.sin(a) * r); s.scale.set(1.8, 0.5, 1); s.rotation.y = -a;
+    world.add(s);
   }
 
-  /* potato body */
-  const geo = new THREE.SphereGeometry(1, 128, 96);
+  /* ---- the potato ---- */
+  const geo = new THREE.SphereGeometry(1, 96, 72);
   const pos = geo.attributes.position, v = new THREE.Vector3();
-  const dents = Array.from({ length: 9 }, (_, i) => new THREE.Vector3().setFromSphericalCoords(1, 0.5 + hash(i, 1, 2) * 2.2, hash(i, 3, 4) * Math.PI * 2));
-  const colors = new Float32Array(pos.count * 3);
-  const base = new THREE.Color(0x917859), dark = new THREE.Color(0x5e4b36), light = new THREE.Color(0xb39a78);
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     const n = v.clone().normalize();
-    let r = 1 + 0.07 * noise(n.x * 1.4, n.y * 1.4, n.z * 1.4) + 0.018 * noise(n.x * 5, n.y * 5, n.z * 5);
-    let d = 0;
-    dents.forEach(p => { const a = n.angleTo(p); d += Math.exp(-(a * a) / 0.006); });
-    r -= d * 0.035;
+    const r = 1 + 0.045 * noise(n.x * 1.3 + 3, n.y * 1.3, n.z * 1.3);
     v.copy(n).multiplyScalar(r);
-    v.x *= 0.8; v.z *= 0.74; v.y *= 1.08;
-    v.x += 0.06 * v.y * v.y;
+    v.x *= 0.78; v.z *= 0.7; v.y *= 1.12;
+    if (v.y < 0) v.x *= 1 + v.y * -0.06;
+    v.x += 0.07 * v.y * v.y;
     pos.setXYZ(i, v.x, v.y, v.z);
-    const c = base.clone();
-    c.lerp(light, Math.max(0, n.y) * 0.25);
-    c.lerp(dark, Math.min(0.8, d * 0.9 + Math.max(0, noise(n.x * 9, n.y * 9, n.z * 9)) * 0.22));
-    colors.set([c.r, c.g, c.b], i * 3);
   }
-  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-
   const potato = new THREE.Group();
-  const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 }));
+  const body = outlined(geo, toon(0x917859), 0.06);
   potato.add(body);
-  const outline = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1e1a16, side: THREE.BackSide }));
-  outline.scale.setScalar(1.045); potato.add(outline);
+  const bodyMesh = body.userData.mesh;
 
-  /* face, placed on the real surface with a raycast */
+  /* face, placed on the real surface */
   const ray = new THREE.Raycaster();
-  const ink = new THREE.MeshBasicMaterial({ color: 0x1e1a16 });
-  const onSurface = (x, y) => { ray.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1)); return ray.intersectObject(body)[0]; };
+  const hit = (x, y) => { ray.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1)); return ray.intersectObject(bodyMesh)[0]; };
+  const place = (m, h, lift = 0.008) => { m.position.copy(h.point).addScaledVector(h.face.normal, lift); m.lookAt(h.point.clone().add(h.face.normal)); };
+  const inkFlat = new THREE.MeshBasicMaterial({ color: INK });
   const eyes = [];
-  [[-0.2, 0.36], [0.14, 0.4]].forEach(([x, y]) => {
-    const h = onSurface(x, y); if (!h) return;
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.062, 24, 16), ink);
-    e.position.copy(h.point).addScaledVector(h.face.normal, 0.01); e.scale.z = 0.5; e.lookAt(h.point.clone().add(h.face.normal));
-    potato.add(e); eyes.push(e);
+  [[-0.19, 0.42], [0.17, 0.46]].forEach(([x, y]) => { const h = hit(x, y); if (!h) return; const e = new THREE.Mesh(new THREE.CircleGeometry(0.075, 32), inkFlat); place(e, h); potato.add(e); eyes.push(e); });
+  const blushMat = new THREE.MeshBasicMaterial({ color: 0xd99a8f, transparent: true, opacity: 0.85 });
+  [[-0.36, 0.24], [0.32, 0.28]].forEach(([x, y]) => {
+    const h = hit(x, y); if (!h) return;
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.11, 32), blushMat); place(b, h, 0.006); b.scale.y = 0.62; potato.add(b);
+    [[-0.04, 0.01], [0.02, 0.025], [0.045, -0.015]].forEach(([dx, dy]) => { const hh = hit(x + dx, y + dy); if (!hh) return; const d = new THREE.Mesh(new THREE.CircleGeometry(0.012, 10), inkFlat); place(d, hh, 0.012); potato.add(d); });
   });
-  const blushMat = new THREE.MeshBasicMaterial({ color: 0xe8a6a0, transparent: true, opacity: 0.7, depthWrite: false });
-  [[-0.36, 0.18], [0.3, 0.22]].forEach(([x, y]) => {
-    const h = onSurface(x, y); if (!h) return;
-    const b = new THREE.Mesh(new THREE.CircleGeometry(0.1, 32), blushMat);
-    b.position.copy(h.point).addScaledVector(h.face.normal, 0.012); b.lookAt(h.point.clone().add(h.face.normal)); b.scale.y = 0.7;
-    potato.add(b);
-  });
-  const mh = onSurface(-0.03, 0.12);
-  if (mh) {
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.09, 6, 12), ink);
-    m.position.copy(mh.point).addScaledVector(mh.face.normal, 0.012); m.rotation.z = Math.PI / 2 + 0.08; potato.add(m);
-  }
-  /* stick legs, like the logo */
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e1a16, roughness: 0.6 });
-  [[-0.22, 0.08], [0.2, -0.02]].forEach(([x, off], i) => {
-    const pts = [new THREE.Vector3(x, -0.9, 0.22), new THREE.Vector3(x + 0.42 + off, -1.12, 0.36 + i * 0.05), new THREE.Vector3(x + 0.56 + off, -1.42, 0.36 + i * 0.05), new THREE.Vector3(x + 0.78 + off, -1.44, 0.42 + i * 0.05)];
-    const leg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.2), 40, 0.042, 10), legMat);
-    potato.add(leg);
-  });
-  potato.position.y = 0.32;
-  scene.add(potato);
+  const mh = hit(-0.01, 0.2);
+  if (mh) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.03), inkFlat); place(m, mh, 0.01); m.rotateZ(0.06); potato.add(m); }
 
-  /* contact shadow */
-  const sc = document.createElement("canvas"); sc.width = sc.height = 128;
-  const g = sc.getContext("2d"); const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, "rgba(30,26,22,.55)"); grd.addColorStop(1, "rgba(30,26,22,0)"); g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.42; shadow.scale.set(1, 0.55, 1); scene.add(shadow);
+  /* stick legs dangling over the bun edge, like the logo */
+  const legMat = new THREE.MeshBasicMaterial({ color: INK });
+  [[-0.2, 0], [0.22, 0.06]].forEach(([x, k]) => {
+    const pts = [new THREE.Vector3(x, -1.0, 0.35), new THREE.Vector3(x + 0.12, -1.02, 0.95 + k), new THREE.Vector3(x + 0.16, -1.45, 1.18 + k), new THREE.Vector3(x + 0.36, -1.5, 1.24 + k)];
+    potato.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.15), 40, 0.045, 10), legMat));
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), legMat); foot.position.copy(pts[3]); potato.add(foot);
+  });
+  world.add(potato);
 
-  /* orbiting fries */
-  const fryGeo = new THREE.BoxGeometry(0.12, 0.12, 0.95, 1, 1, 6);
-  { const p = fryGeo.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setX(i, p.getX(i) + 0.03 * Math.sin(z * 3)); } fryGeo.computeVertexNormals(); }
-  const fryMat = new THREE.MeshStandardMaterial({ color: 0xf5cf55, roughness: 0.55 });
-  const fryLine = new THREE.MeshBasicMaterial({ color: 0x1e1a16, side: THREE.BackSide });
-  const ring = new THREE.Group(); ring.rotation.set(0.35, 0, -0.28); scene.add(ring);
+  /* ---- fries floating in a wide ring ---- */
+  const fryGeo = new THREE.BoxGeometry(0.15, 0.15, 1.05, 1, 1, 1);
+  const fryMat = toon(0xf5cf55);
+  const ring = new THREE.Group(); ring.rotation.set(0.42, 0, -0.18); world.add(ring);
   const fries = [];
-  const N = 16;
+  const N = 9;
   for (let i = 0; i < N; i++) {
-    const f = new THREE.Group();
-    const m = new THREE.Mesh(fryGeo, fryMat); const o = new THREE.Mesh(fryGeo, fryLine); o.scale.set(1.28, 1.28, 1.05);
-    f.add(m, o);
-    const a = (i / N) * Math.PI * 2, rad = 2.25 + (hash(i, 9, 1) - 0.5) * 0.6;
-    f.userData = { a, rad, y: (hash(i, 2, 7) - 0.5) * 1.3, s: 0.42 + hash(i, 5, 5) * 0.34, spin: new THREE.Vector3(hash(i, 1, 1), hash(i, 2, 2), hash(i, 3, 3)).multiplyScalar(1.4) };
-    f.scale.setScalar(f.userData.s);
+    const f = outlined(fryGeo, fryMat, 0.035);
+    const u = { a: (i / N) * Math.PI * 2, rad: 2.75 + (hash(i, 9, 1) - 0.5) * 0.4, y: (hash(i, 2, 7) - 0.5) * 0.9, s: 0.55 + hash(i, 5, 5) * 0.3, sx: 0.6 + hash(i, 1, 3), sy: 0.6 + hash(i, 4, 2) };
+    f.userData = u; f.scale.setScalar(u.s);
     f.rotation.set(hash(i, 4, 4) * 6, hash(i, 6, 6) * 6, 0);
     ring.add(f); fries.push(f);
   }
-  /* butter specks with depth */
-  const pc = 70, pp = new Float32Array(pc * 3);
-  for (let i = 0; i < pc; i++) pp.set([(hash(i, 1, 9) - 0.5) * 7, (hash(i, 8, 2) - 0.5) * 4.6, (hash(i, 3, 6) - 0.5) * 4 - 1], i * 3);
-  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
-  const specks = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xfeef90, size: 0.06, sizeAttenuation: true, transparent: true, opacity: 0.9 }));
-  scene.add(specks);
+  /* butter sparkles in the back */
+  const spark = new THREE.Group(); world.add(spark);
+  const sg = new THREE.OctahedronGeometry(0.07, 0), sm = new THREE.MeshBasicMaterial({ color: 0xfeef90 });
+  for (let i = 0; i < 14; i++) { const s = new THREE.Mesh(sg, sm); s.position.set((hash(i, 7, 1) - 0.5) * 6.5, (hash(i, 3, 8) - 0.5) * 4.4 + 0.4, -1.6 - hash(i, 5, 2) * 1.5); s.userData.p = hash(i, 9, 9) * 6; spark.add(s); }
 
-  /* interaction */
+  /* contact shadow under the bun */
+  const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+  const g = sc.getContext("2d"); const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, "rgba(30,26,22,.45)"); grd.addColorStop(1, "rgba(30,26,22,0)"); g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.5; shadow.scale.set(1, 0.6, 1); world.add(shadow);
+
+  /* ---- interaction ---- */
   const target = { x: 0, y: 0 }; let spinV = 0, dragging = false, lastX = 0, moved = 0, bounce = 0;
   stage.addEventListener("pointermove", e => {
     const r = stage.getBoundingClientRect();
-    target.y = ((e.clientX - r.left) / r.width - 0.5) * 0.9;
-    target.x = ((e.clientY - r.top) / r.height - 0.5) * 0.5;
+    target.y = ((e.clientX - r.left) / r.width - 0.5) * 0.8;
+    target.x = ((e.clientY - r.top) / r.height - 0.5) * 0.3;
     if (dragging) { spinV += (e.clientX - lastX) * 0.004; moved += Math.abs(e.clientX - lastX); lastX = e.clientX; }
   });
-  stage.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastX = e.clientX; stage.setPointerCapture?.(e.pointerId); stage.style.cursor = "grabbing"; });
+  stage.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastX = e.clientX; stage.style.cursor = "grabbing"; });
   const up = () => { if (dragging && moved < 6) { bounce = 1; speak(); } dragging = false; stage.style.cursor = ""; };
-  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", () => { dragging = false; });
-  stage.addEventListener("pointerleave", () => { target.x = target.y = 0; });
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", () => { dragging = false; });
+  stage.addEventListener("pointerleave", () => { target.x = target.y = 0; dragging = false; });
 
-  let running = true, visible = true, raf = 0, t0 = performance.now(), blinkAt = 2;
+  let running = true, visible = true, raf = 0, blinkAt = 2, spinAngle = 0;
   const clock = new THREE.Clock();
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-    potato.rotation.y += (target.y + Math.sin(t * 0.6) * 0.12 - potato.rotation.y) * 0.06 + spinV;
-    spinV *= 0.94;
-    potato.rotation.x += (target.x * 0.6 - potato.rotation.x) * 0.06;
-    potato.rotation.z = Math.sin(t * 0.9) * 0.05;
-    let sy = 1, sx = 1;
-    if (bounce > 0) { bounce = Math.max(0, bounce - dt * 1.6); const b = Math.sin((1 - bounce) * Math.PI * 3) * bounce; sy = 1 + b * 0.22; sx = 1 - b * 0.14; }
+    spinAngle += spinV; spinV *= 0.93;
+    world.rotation.y += (target.y + Math.sin(t * 0.5) * 0.18 + spinAngle - world.rotation.y) * 0.07;
+    world.rotation.x += (target.x * 0.5 - world.rotation.x) * 0.06;
+    let sy = 1, sx = 1, jump = 0;
+    if (bounce > 0) { bounce = Math.max(0, bounce - dt * 1.5); const ph = 1 - bounce; jump = Math.max(0, Math.sin(ph * Math.PI * 2)) * bounce * 0.45; const sq = Math.sin(ph * Math.PI * 4) * bounce; sy = 1 + sq * 0.12; sx = 1 - sq * 0.08; }
     potato.scale.set(sx, sy, sx);
-    potato.position.y = 0.32 + Math.sin(t * 1.3) * 0.08 + (bounce > 0 ? Math.abs(Math.sin((1 - bounce) * Math.PI * 2)) * bounce * 0.5 : 0);
-    shadow.scale.set(1 - (potato.position.y - 0.32) * 0.5, 0.55 - (potato.position.y - 0.32) * 0.25, 1);
-    shadow.material.opacity = 0.9 - (potato.position.y - 0.32) * 0.8;
-    /* blink */
-    if (t > blinkAt) { const k = t - blinkAt; const s = k < 0.14 ? 1 - Math.sin(k / 0.14 * Math.PI) * 0.92 : 1; eyes.forEach(e => (e.scale.y = s)); if (k > 0.14) blinkAt = t + 2.5 + Math.random() * 3; }
-    ring.rotation.y += dt * 0.35;
-    fries.forEach((f, i) => { const u = f.userData; const a = u.a; f.position.set(Math.cos(a) * u.rad, u.y + Math.sin(t * 1.2 + i) * 0.12, Math.sin(a) * u.rad); f.rotation.x += dt * u.spin.x; f.rotation.y += dt * u.spin.y; });
-    specks.rotation.y = t * 0.03; specks.position.y = Math.sin(t * 0.4) * 0.1;
+    potato.position.y = jump + Math.sin(t * 1.6) * 0.02;
+    potato.rotation.z = Math.sin(t * 0.9) * 0.035;
+    if (t > blinkAt) { const k = t - blinkAt; const s = k < 0.13 ? Math.max(0.08, 1 - Math.sin(k / 0.13 * Math.PI)) : 1; eyes.forEach(e => (e.scale.y = s)); if (k > 0.13) blinkAt = t + 2.4 + Math.random() * 3; }
+    ring.rotation.y += dt * 0.3;
+    fries.forEach((f, i) => { const u = f.userData; f.position.set(Math.cos(u.a) * u.rad, u.y + Math.sin(t * 1.1 + i) * 0.14, Math.sin(u.a) * u.rad); f.rotation.x += dt * u.sx; f.rotation.y += dt * u.sy; });
+    spark.children.forEach(s => { const k = 0.6 + 0.4 * Math.sin(t * 2 + s.userData.p); s.scale.setScalar(k); s.rotation.y = t + s.userData.p; });
     renderer.render(scene, camera);
     if (running && visible && !reduce) raf = requestAnimationFrame(frame);
   }
   const play = () => { cancelAnimationFrame(raf); clock.getDelta(); if (!reduce) raf = requestAnimationFrame(frame); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && running) play(); }, { threshold: 0.05 }).observe(stage);
   document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running && visible) play(); });
-  const resize = () => { renderer.setSize(W(), H()); camera.aspect = W() / H(); camera.position.z = W() < 480 ? 8.4 : 7.2; camera.updateProjectionMatrix(); if (reduce) renderer.render(scene, camera); };
+  const resize = () => {
+    renderer.setSize(W(), H()); camera.aspect = W() / H();
+    const narrow = camera.aspect < 0.9;
+    camera.position.set(0, 0.55, narrow ? 10.2 : 8.4); camera.lookAt(look);
+    camera.updateProjectionMatrix(); if (reduce) renderer.render(scene, camera);
+  };
   new ResizeObserver(resize).observe(stage);
   resize();
   frame();
