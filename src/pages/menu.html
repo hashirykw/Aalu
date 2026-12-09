@@ -1,0 +1,36 @@
+<!-- {"title":"Menu | Aalu burgers, fries & loaded aalu in Karachi","desc":"Six smash and crispy burgers on potato buns, six kinds of fries, loaded baked aalu, bites and drinks. See prices and order from Aalu, Karachi.","ogtitle":"The Aalu menu: six burgers, six fries, one potato.","ogdesc":"Smash burgers on potato buns, masala and peri fries, cheese-pull loaded aalu. Tap, customise, order.","og":"og-menu","ogalt":"Aalu menu card with a smash burger on a potato bun and loaded fries","active":"menu","scripts":["assets/js/burger3d.mjs"]} -->
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Menu</span></nav>
+    <div class="hero-in" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end">
+      <div><h1 class="display">The menu.</h1><p class="lead" style="margin-top:18px">Six burgers, six kinds of fries, loaded aalu and cold drinks. Tap anything to add extras, pick a dip, and send it to your bag.</p></div>
+      <div class="burger3d" role="img" aria-label="A 3D smash burger on a yellow potato bun, spinning"><img class="poster" src="assets/img/burger-smash-sm.webp" alt="" width="400" height="400"><span class="b3-hint">Drag to spin. Tap to restack.</span><div class="sticker" style="right:-18px;top:-22px;width:96px;height:96px;font-size:14px;transform:rotate(10deg)">Har bite mein aalu</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="cat-bar">
+  <div class="wrap">
+    <div class="cat-inner glass">
+      <nav class="cats" aria-label="Menu sections"><a href="#burgers" class="on">Burgers</a><a href="#fries">Fries</a><a href="#loaded">Loaded Aalu</a><a href="#bites">Bites & drinks</a></nav>
+      <div class="select-inline"><span class="sr-only" id="sortL">Sort the menu</span><select id="sortSel" data-select aria-labelledby="sortL"><option value="popular">Sort: Mashal's order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="spicy">Spiciest first</option></select></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="menuRoot" aria-live="polite"></div>
+
+<section class="section" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="card combo">
+      <div class="combo-body">
+        <span class="tag tag-sky">The boss's combo</span>
+        <h2>The Mashal Meal.</h2>
+        <p style="max-width:44ch;color:#3d352d">The Spicy Mashal, classic fries and a cold drink. Tap, tick “make it a meal”, done. Diet kal se.</p>
+        <button class="btn btn-ink btn-lg" type="button" data-item="spicy-mashal">Build the meal</button>
+      </div>
+      <div class="combo-img"><img src="assets/img/burger-crispy.webp" alt="Crispy chicken burger on a yellow potato bun" width="640" height="640" loading="lazy"></div>
+    </div>
+    <p style="margin-top:22px;font-size:14px;color:var(--muted)">Prices in PKR, taxes included. Allergies? Tell us in the kitchen note at checkout.</p>
+  </div>
+</section>

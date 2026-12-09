@@ -2,8 +2,7 @@
 
 **Instagram:** [@aalu_co](https://instagram.com/aalu_co) · **Category:** Restaurant · **Bio:** "We make burgers too" · **Domain:** [aalu.nexlyr.solutions](https://aalu.nexlyr.solutions/) (Nexlyr client, not live as of 9 Dec 2026)
 
-Working repo for the Aalu brand: logo, reference screenshots, the reels posted so far, and content planning.
-**This repo is not a website.**
+Working repo for the Aalu brand: the website, logo, reference screenshots, the reels posted so far, and content planning.
 
 <img src="brand/logo/aalu-logo-square.jpg" width="280" alt="Aalu logo">
 
@@ -47,9 +46,33 @@ Reels are numbered in posting order (oldest first). Full notes are in [`content/
 
 All reels are 720×1280 (9:16) H.264.
 
+## Website
+
+Live at **https://aalu.nexlyr.solutions** (static site, deploy the repo root on Vercel).
+
+| Page | File | What's on it |
+|---|---|---|
+| Home | `index.html` | 3D potato hero, Mashal, menu picks, reels, price band |
+| Menu | `menu.html` | 19 items in 4 sections, sort dropdown, popups with extras and dips |
+| Checkout | `order.html` | Delivery or pickup, details, summary, order confirmation |
+| Mashal | `story.html` | Bio cards, the 4-reel story timeline, the crew |
+| Visit | `visit.html` | Location coming soon, notify form, FAQ, contact form |
+
+Everywhere: falling-potato preloader, Day/Night switch, cart drawer, Aalu Bot chat (small or full screen), cookie bar, themed scrollbar and dropdowns.
+
+**Edit content**
+- Menu items, prices, extras, dips and the WhatsApp number: `assets/js/data.js`. Prices are placeholders until the client confirms them.
+- To send orders to WhatsApp, set `WHATSAPP: "92XXXXXXXXXX"` in `data.js`. Until then checkout runs in preview mode and says so.
+- Page text lives in `src/pages/*.html`. Shared nav, footer, chat and cookie bar live in `tools/build.py`. After editing, run `python3 tools/build.py`.
+- OG images: `python3 -m http.server 8765` in the repo root, then `python3 tools/og.py`. Bump `V` in `tools/build.py` to bust share caches.
+
 ## Repo layout
 
 ```
+index.html …      built pages (don't edit directly; edit src/pages)
+assets/           css, js, fonts, images, OG images, web reels
+src/pages/        page sources
+tools/            build.py (pages), og.py + og.html (share images)
 brand/            logo + brand notes
 content/reels/    posted reels, numbered by posting order
 content/          CONTENT_LOG.md, content ideas
