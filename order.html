@@ -10,7 +10,7 @@
 <script>(function(){try{var t=localStorage.getItem("aalu-theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=6">
+<link rel="stylesheet" href="assets/css/style.css?v=7">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -18,8 +18,8 @@
 <meta property="og:title" content="Your Aalu order is one tap away.">
 <meta property="og:description" content="Burgers on potato buns, fries and loaded aalu. Delivery or pickup.">
 <meta property="og:url" content="https://aalu.nexlyr.solutions/order.html">
-<meta property="og:image" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=6">
-<meta property="og:image:secure_url" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=6">
+<meta property="og:image" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=7">
+<meta property="og:image:secure_url" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=7">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your Aalu order is one tap away.">
 <meta name="twitter:description" content="Burgers on potato buns, fries and loaded aalu. Delivery or pickup.">
-<meta name="twitter:image" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=6">
+<meta name="twitter:image" content="https://aalu.nexlyr.solutions/assets/og/og-order.jpg?v=7">
 <meta name="twitter:image:alt" content="Aalu order card with fries and a burger">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Restaurant", "name": "Aalu", "url": "https://aalu.nexlyr.solutions/", "logo": "https://aalu.nexlyr.solutions/assets/img/logo.png", "image": "https://aalu.nexlyr.solutions/assets/og/og-home.jpg", "servesCuisine": ["Burgers", "Fries", "Fast food"], "priceRange": "Rs. 450 \u2013 Rs. 1,690", "slogan": "We make burgers too", "founder": {"@type": "Person", "name": "Mashal Khan"}, "address": {"@type": "PostalAddress", "addressLocality": "Karachi", "addressCountry": "PK"}, "sameAs": ["https://instagram.com/aalu_co"], "hasMenu": "https://aalu.nexlyr.solutions/menu.html"}</script>
 
@@ -132,16 +132,19 @@
 </main>
 <footer class="site-foot">
   <div class="wrap">
-    <div class="foot-big" aria-hidden="true">Aalu lelo.<img src="assets/img/mascot.png" alt="" width="199" height="253" loading="lazy"></div>
-    <div class="foot-grid">
-      <div><h4>Potatoes first. Burgers too.</h4><p>Fries, loaded baked aalu and smash burgers on yellow potato buns, from Mashal Khan. Get the launch drop before anyone else.</p>
-        <form class="foot-news" data-simple="You're on the list!" novalidate><div class="field" style="flex:1;margin:0"><label class="sr-only" for="fnEmail">Email</label><input class="input" id="fnEmail" type="email" placeholder="you@email.com" required><span class="msg">Add a real email so we can reach you.</span></div><button class="btn btn-sky" type="submit">Notify me</button></form></div>
-      <div><h4>Eat</h4><a href="menu.html#burgers">Burgers</a><a href="menu.html#fries">Fries</a><a href="menu.html#loaded">Loaded Aalu</a><a href="menu.html#bites">Bites & drinks</a></div>
-      <div><h4>Aalu</h4><a href="story.html">Meet Mashal</a><a href="story.html#story">Our story</a><a href="visit.html">Visit</a><a href="order.html">Checkout</a></div>
-      <div><h4>Follow</h4><a href="https://instagram.com/aalu_co" target="_blank" rel="noopener">Instagram @aalu_co</a><a href="#" data-chat-open>Chat with Aalu Bot</a><a href="visit.html#faq">FAQ</a></div>
+    <div class="foot-top">
+      <figure class="foot-sign"><img src="assets/img/mashal-selfie-sm.webp" alt="Mashal Khan smiling" width="400" height="533" loading="lazy"><figcaption><p>&ldquo;Milte hain counter pe. Fries meri taraf se.&rdquo;</p><span>Mashal Khan, founder</span></figcaption></figure>
+      <div class="foot-news-box"><h4>Get the launch drop.</h4><p>One message when the doors open. Address, date and a first-week treat. No spam, sirf aalu.</p>
+        <form class="foot-news" data-simple="You&#39;re on the list!" novalidate><div class="field"><label class="sr-only" for="fnEmail">Email</label><input class="input" id="fnEmail" type="email" placeholder="you@email.com" required><span class="msg">Add a real email so we can reach you.</span></div><button class="btn btn-sky" type="submit">Notify me</button></form></div>
     </div>
+    <nav class="foot-grid" aria-label="Footer">
+      <div><h4>Eat</h4><a href="menu.html#burgers">Burgers</a><a href="menu.html#fries">Fries</a><a href="menu.html#loaded">Loaded Aalu</a><a href="menu.html#bites">Drinks</a></div>
+      <div><h4>Aalu</h4><a href="story.html">Mashal</a><a href="story.html#story">Our story</a><a href="visit.html">Visit</a><a href="visit.html#faq">FAQ</a></div>
+      <div><h4>Say hi</h4><a class="foot-pill" href="https://instagram.com/aalu_co" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>@aalu_co</a><a class="foot-pill" href="#" data-chat-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Aalu Bot</a><a href="order.html">Checkout</a></div>
+    </nav>
     <div class="foot-legal"><span>© <span id="yr">2026</span> Aalu. Burger bhi hamare side hai.</span><span>Site by <a href="https://nexlyr.solutions" target="_blank" rel="noopener">Nexlyr Solutions</a></span></div>
   </div>
+  <div class="foot-mark" aria-hidden="true"><span class="fm-word">Aalu</span><span class="fm-dot"></span><img src="assets/img/mascot.png" alt="" width="199" height="253" loading="lazy"></div>
 </footer>
 <div class="overlay" aria-hidden="true"></div>
 <div class="modal" id="productModal" role="dialog" aria-modal="true"></div>
@@ -171,8 +174,8 @@
   <div class="chat-quick"><button type="button">Best burger?</button><button type="button">Fries flavours</button><button type="button">Who is Mashal?</button><button type="button">How do I order?</button><button type="button">Kitne ka hai?</button><button type="button">Where are you?</button></div>
   <form class="chat-form"><label class="sr-only" for="chatIn">Message</label><input class="input" id="chatIn" autocomplete="off" placeholder="Ask anything… e.g. best burger?"><button class="btn btn-sky" type="submit">Send</button></form>
 </section>
-<script src="assets/js/data.js?v=6" defer></script>
-<script src="assets/js/main.js?v=6" defer></script>
+<script src="assets/js/data.js?v=7" defer></script>
+<script src="assets/js/main.js?v=7" defer></script>
 <script src="assets/js/order.js" defer></script>
 </body>
 </html>

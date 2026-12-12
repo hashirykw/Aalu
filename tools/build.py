@@ -6,7 +6,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
 SITE = "https://aalu.nexlyr.solutions"
-V = "6"  # bump to bust OG / asset caches
+V = "7"  # bump to bust OG / asset caches
 
 CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
@@ -62,16 +62,19 @@ def header(active):
 
 FOOTER = '''<footer class="site-foot">
   <div class="wrap">
-    <div class="foot-big" aria-hidden="true">Aalu lelo.<img src="assets/img/mascot.png" alt="" width="199" height="253" loading="lazy"></div>
-    <div class="foot-grid">
-      <div><h4>Potatoes first. Burgers too.</h4><p>Fries, loaded baked aalu and smash burgers on yellow potato buns, from Mashal Khan. Get the launch drop before anyone else.</p>
-        <form class="foot-news" data-simple="You're on the list!" novalidate><div class="field" style="flex:1;margin:0"><label class="sr-only" for="fnEmail">Email</label><input class="input" id="fnEmail" type="email" placeholder="you@email.com" required><span class="msg">Add a real email so we can reach you.</span></div><button class="btn btn-sky" type="submit">Notify me</button></form></div>
-      <div><h4>Eat</h4><a href="menu.html#burgers">Burgers</a><a href="menu.html#fries">Fries</a><a href="menu.html#loaded">Loaded Aalu</a><a href="menu.html#bites">Bites & drinks</a></div>
-      <div><h4>Aalu</h4><a href="story.html">Meet Mashal</a><a href="story.html#story">Our story</a><a href="visit.html">Visit</a><a href="order.html">Checkout</a></div>
-      <div><h4>Follow</h4><a href="https://instagram.com/aalu_co" target="_blank" rel="noopener">Instagram @aalu_co</a><a href="#" data-chat-open>Chat with Aalu Bot</a><a href="visit.html#faq">FAQ</a></div>
+    <div class="foot-top">
+      <figure class="foot-sign"><img src="assets/img/mashal-selfie-sm.webp" alt="Mashal Khan smiling" width="400" height="533" loading="lazy"><figcaption><p>&ldquo;Milte hain counter pe. Fries meri taraf se.&rdquo;</p><span>Mashal Khan, founder</span></figcaption></figure>
+      <div class="foot-news-box"><h4>Get the launch drop.</h4><p>One message when the doors open. Address, date and a first-week treat. No spam, sirf aalu.</p>
+        <form class="foot-news" data-simple="You&#39;re on the list!" novalidate><div class="field"><label class="sr-only" for="fnEmail">Email</label><input class="input" id="fnEmail" type="email" placeholder="you@email.com" required><span class="msg">Add a real email so we can reach you.</span></div><button class="btn btn-sky" type="submit">Notify me</button></form></div>
     </div>
+    <nav class="foot-grid" aria-label="Footer">
+      <div><h4>Eat</h4><a href="menu.html#burgers">Burgers</a><a href="menu.html#fries">Fries</a><a href="menu.html#loaded">Loaded Aalu</a><a href="menu.html#bites">Drinks</a></div>
+      <div><h4>Aalu</h4><a href="story.html">Mashal</a><a href="story.html#story">Our story</a><a href="visit.html">Visit</a><a href="visit.html#faq">FAQ</a></div>
+      <div><h4>Say hi</h4><a class="foot-pill" href="https://instagram.com/aalu_co" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>@aalu_co</a><a class="foot-pill" href="#" data-chat-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Aalu Bot</a><a href="order.html">Checkout</a></div>
+    </nav>
     <div class="foot-legal"><span>© <span id="yr">2026</span> Aalu. Burger bhi hamare side hai.</span><span>Site by <a href="https://nexlyr.solutions" target="_blank" rel="noopener">Nexlyr Solutions</a></span></div>
   </div>
+  <div class="foot-mark" aria-hidden="true"><span class="fm-word">Aalu</span><span class="fm-dot"></span><img src="assets/img/mascot.png" alt="" width="199" height="253" loading="lazy"></div>
 </footer>'''
 
 QUICK = ["Best burger?", "Fries flavours", "Who is Mashal?", "How do I order?", "Kitne ka hai?", "Where are you?"]
