@@ -18,7 +18,7 @@ x{
 .logo{width:190px}
 h1{font-size:134px;line-height:.86;font-weight:700;letter-spacing:-.01em;color:#FEEF90;-webkit-text-stroke:12px #1E1A16;paint-order:stroke fill;text-shadow:7px 8px 0 #1E1A16;margin-top:16px;white-space:nowrap}
 .sub{margin-top:26px;font:700 31px F;color:#1E1A16;background:#fff;border:3px solid #1E1A16;border-radius:12px;padding:8px 18px;box-shadow:5px 5px 0 #1E1A16;transform:rotate(-2deg);white-space:nowrap}
-.who{position:absolute;height:640px;right:255px;bottom:-60px;z-index:0}
+.who{position:absolute;height:1060px;right:262px;top:24px;z-index:0}
 .st{left:285px;align-items:flex-start;text-align:left;z-index:2;padding:70px 0 0 0}
 .st h1{font-size:124px}
 </style></head>
@@ -36,7 +36,7 @@ const T = {
   order: {l:"d-onion-rings", r:"d-classic-melt", h:"Your bag.", p:"Pick up at the counter"}
 }[v];
 document.getElementById("root").innerHTML = T.m
-  ? `<img class="who" src="${img('mashal-cut2')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
+  ? `<img class="who" src="${img('mashal-full')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
   : `<img class="dish l" src="${img(T.l)}"><img class="dish r" src="${img(T.r)}"><div class="safe"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`;
 </script>
 </body></html>
