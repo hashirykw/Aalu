@@ -29,14 +29,14 @@ const P = new URLSearchParams(location.search);
 const v = P.get("v") || "home";
 const img = n => `../assets/img/${n}.webp`;
 const T = {
-  home:  {l:"d-signature", r:"d-special-one", h:"Aalu lelo.", p:"Fries first. Burgers too."},
-  menu:  {l:"d-kumpir", r:"d-oklahoma", h:"The menu.", p:"3 fries. 4 bowls. 3 burgers. 1 kumpir."},
+  home:  {l:"d-signature", r:"d-classic-melt", h:"Aalu lelo.", p:"Fries first. Burgers too."},
+  menu:  {l:"d-kumpir", r:"d-classic-melt", h:"The menu.", p:"3 fries. 4 bowls. 3 burgers. 1 kumpir."},
   story: {m:1, h:"Meet<br>Mashal.", p:"Chief aalu"},
   visit: {l:"d-thick-cut", r:"d-kumpir", h:"Come<br>say hi.", p:"DHA Phase 8, Karachi"},
-  order: {l:"d-onion-rings", r:"d-special-one", h:"Your bag.", p:"Pick up at the counter"}
+  order: {l:"d-onion-rings", r:"d-classic-melt", h:"Your bag.", p:"Pick up at the counter"}
 }[v];
 document.getElementById("root").innerHTML = T.m
-  ? `<img class="who" src="${img('mashal-cut')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
+  ? `<img class="who" src="${img('mashal-cut2')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
   : `<img class="dish l" src="${img(T.l)}"><img class="dish r" src="${img(T.r)}"><div class="safe"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`;
 </script>
 </body></html>

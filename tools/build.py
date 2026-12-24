@@ -6,7 +6,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
 SITE = "https://aalu.nexlyr.solutions"
-V = "8"  # bump to bust OG / asset caches
+V = "9"  # bump to bust OG / asset caches
 
 CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
@@ -20,10 +20,10 @@ def dd_item(href, img, title, sub):
 MENU_DD = [("menu.html#fries", "p-signature", "Fries", "Signature, thick cut, skin on"),
            ("menu.html#bowls", "p-garlic-mushroom", "Loaded bowls", "Four presets, or build your own"),
            ("menu.html#kumpir", "p-kumpir", "Kumpir", "A whole aalu, loaded"),
-           ("menu.html#burgers", "p-special-one", "Burgers", "We make burgers too"),
+           ("menu.html#burgers", "p-classic-melt", "Burgers", "We make burgers too"),
            ("menu.html#sides", "p-onion-rings", "Sides", "Rings and mozzarella sticks")]
-MASHAL_DD = [("story.html#mashal", "m-cap", "Meet Mashal", "The face (and boss) of Aalu"),
-             ("story.html#story", "m-site", "The story so far", "From empty walls to hot fries"),
+MASHAL_DD = [("story.html#mashal", "m-lean", "Meet Mashal", "The face (and boss) of Aalu"),
+             ("story.html#story", "m-kurta", "The story so far", "From empty walls to hot fries"),
              ("story.html#team", "k-crew", "The Aalus", "The crew in sky blue")]
 
 def theme_switch():
@@ -123,7 +123,7 @@ def page(meta, body):
     path = meta["path"]; url = SITE + "/" + ("" if path == "index.html" else path)
     og = f'{SITE}/assets/og/{meta["og"]}.jpg?v={V}'
     pre = PRELOADER if meta.get("preloader", True) else ""
-    scripts = "".join(f'<script src="{s}" defer></script>' if not s.endswith(".mjs") else f'<script type="module" src="{s[:-4]}.js"></script>' for s in meta.get("scripts", []))
+    scripts = "".join(f'<script src="{s}" defer></script>' if not s.endswith(".mjs") else f'<script type="module" src="{s[:-4]}.js?v={V}"></script>' for s in meta.get("scripts", []))
     return f'''<!doctype html>
 <html lang="en" data-theme="light">
 <head>

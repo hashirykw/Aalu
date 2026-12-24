@@ -3,7 +3,7 @@
    Loads after the preloader, pauses off-screen, falls back to a still for reduced motion / low power. */
 const stage = document.querySelector(".susan");
 const D = window.AALU;
-const ORDER = ["special-one", "signature", "kumpir", "oklahoma", "onion-rings", "garlic-parsley", "mushroom-melt", "thick-cut"];
+const ORDER = ["mushroom-melt", "signature", "kumpir", "onion-rings", "garlic-parsley", "thick-cut"];
 const items = ORDER.map(id => D.items.find(i => i.id === id));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lowPower = (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory < 2);
@@ -86,7 +86,7 @@ async function init(THREE) {
   /* ---- dishes: real photos, always square to the camera ---- */
   const dishes = items.map((it, i) => {
     const t = tex[i]; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    const ar = t.image.width / t.image.height, burger = it.type === "burger", w = burger ? 1.95 : 2.35;
+    const ar = t.image.width / t.image.height, burger = it.type === "burger", w = burger ? 2.35 : 2.55;
     const geo = new THREE.PlaneGeometry(w, w / ar); geo.translate(0, w / ar / 2, 0);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
     m.userData.i = i;
@@ -96,7 +96,7 @@ async function init(THREE) {
   });
 
   /* ---- motion ---- */
-  let ang = -STEP * 5, target = 0, vel = 0, drag = false, lx = 0, moved = 0, idle = 0, t0 = performance.now(), px = 0, py = 0, cx = 0, cy = 0, front = 0;
+  let ang = -STEP * 4, target = 0, vel = 0, drag = false, lx = 0, moved = 0, idle = 0, t0 = performance.now(), px = 0, py = 0, cx = 0, cy = 0, front = 0;
   const mod = a => Math.atan2(Math.sin(a), Math.cos(a));
   const step = n => { target = Math.round(target / STEP) * STEP - n * STEP; idle = 0; };
   api = { step };

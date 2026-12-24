@@ -439,7 +439,7 @@
   });
 
   /* lazy background clips */
-  $$("video[data-src]").forEach(x => new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce) { if (!x.src) x.src = x.dataset.src; x.play().catch(() => {}); } else x.pause(); }, { rootMargin: "120px" }).observe(x));
+  $$("video[data-src]").forEach(x => { x.addEventListener("playing", () => x.classList.add("live"), { once: true }); new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce) { if (!x.src) x.src = x.dataset.src; x.play().catch(() => {}); } else x.pause(); }, { rootMargin: "120px" }).observe(x); });
 
   /* ---------------- gallery wall + lightbox ---------------- */
   const galRoots = $$("[data-gallery]");
