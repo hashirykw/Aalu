@@ -6,7 +6,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
 SITE = "https://aalu.nexlyr.solutions"
-V = "10"  # bump to bust OG / asset caches
+V = "14"  # bump to bust OG / asset caches
 
 CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
@@ -133,7 +133,7 @@ def page(meta, body):
 <meta name="description" content="{meta["desc"]}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#28ABE3">
-<script>(function(){{try{{var t=localStorage.getItem("aalu-theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}}catch(e){{}}}})();</script>
+<script>(function(){{try{{var t=localStorage.getItem("aalu-theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}}catch(e){{}}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")}})();</script>
 <link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v={V}">
@@ -168,6 +168,7 @@ def page(meta, body):
 {OVERLAYS}
 <script src="assets/js/data.js?v={V}" defer></script>
 <script src="assets/js/main.js?v={V}" defer></script>
+<script src="assets/js/motion.js?v={V}" defer></script>
 {scripts}
 </body>
 </html>

@@ -350,7 +350,7 @@
   syncFull();
   launch?.addEventListener("click", () => chatOpen(true));
   /* keep the chat button out of the way of the hero card and the footer */
-  if (launch) { const sees = new Set(); const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? sees.add(e.target) : sees.delete(e.target)); launch.classList.toggle("away", sees.size > 0); }, { threshold: .12 }); [$(".hx"), $(".site-foot")].forEach(x => x && o.observe(x)); }
+  if (launch) { const sees = new Set(); const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? sees.add(e.target) : sees.delete(e.target)); launch.classList.toggle("away", sees.size > 0); }, { threshold: .12 }); [$(".hx"), $(".mk"), $(".site-foot")].forEach(x => x && o.observe(x)); }
   $("[data-chat-close]")?.addEventListener("click", () => chatOpen(false));
   $("[data-chat-full]")?.addEventListener("click", () => { chat.classList.toggle("full"); syncFull(); });
   $$("[data-chat-open]").forEach(b => b.addEventListener("click", () => chatOpen(true)));

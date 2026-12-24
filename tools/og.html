@@ -36,7 +36,7 @@ const T = {
   order: {l:"d-onion-rings", r:"d-classic-melt", h:"Your bag.", p:"Pick up at the counter"}
 }[v];
 document.getElementById("root").innerHTML = T.m
-  ? `<img class="who" src="${img('mashal-full')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
+  ? `<img class="who" src="${img('mashal-pose')}"><div class="safe st"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`
   : `<img class="dish l" src="${img(T.l)}"><img class="dish r" src="${img(T.r)}"><div class="safe"><img class="logo" src="../assets/img/logo.png"><h1>${T.h}</h1><div class="sub">${T.p}</div></div>`;
 </script>
 </body></html>
