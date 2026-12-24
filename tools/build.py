@@ -6,7 +6,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "pages"
 SITE = "https://aalu.nexlyr.solutions"
-V = "7"  # bump to bust OG / asset caches
+V = "8"  # bump to bust OG / asset caches
 
 CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 BAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
@@ -17,14 +17,14 @@ BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 def dd_item(href, img, title, sub):
     return f'<a class="dd-item" href="{href}"><img src="assets/img/{img}-sm.webp" alt="" width="48" height="48" loading="lazy"><span><b>{title}</b><small>{sub}</small></span></a>'
 
-MENU_DD = [("menu.html#burgers", "burger-smash", "Burgers", "Six of them, all on a potato bun"),
-           ("menu.html#fries", "fries-classic", "Fries", "Six moods, one potato"),
-           ("menu.html#loaded", "cheese-pull", "Loaded Aalu", "A whole potato, loaded up"),
-           ("menu.html#bites", "bites", "Bites & drinks", "Sides for your sides")]
-MASHAL_DD = [("story.html#mashal", "mashal-cap", "Meet Mashal", "The face (and boss) of Aalu"),
-             ("story.html#story", "mashal-site", "The story so far", "From empty walls to hot fries"),
-             ("story.html#team", "mashal-hello", "The Aalus", "The crew in sky blue"),
-             ("index.html#reels", "mashal-taste", "Reels", "Watch it all happen")]
+MENU_DD = [("menu.html#fries", "p-signature", "Fries", "Signature, thick cut, skin on"),
+           ("menu.html#bowls", "p-garlic-mushroom", "Loaded bowls", "Four presets, or build your own"),
+           ("menu.html#kumpir", "p-kumpir", "Kumpir", "A whole aalu, loaded"),
+           ("menu.html#burgers", "p-special-one", "Burgers", "We make burgers too"),
+           ("menu.html#sides", "p-onion-rings", "Sides", "Rings and mozzarella sticks")]
+MASHAL_DD = [("story.html#mashal", "m-cap", "Meet Mashal", "The face (and boss) of Aalu"),
+             ("story.html#story", "m-site", "The story so far", "From empty walls to hot fries"),
+             ("story.html#team", "k-crew", "The Aalus", "The crew in sky blue")]
 
 def theme_switch():
     return ('<div class="theme-switch" role="group" aria-label="Colour theme"><span class="ts-ind" aria-hidden="true"></span>'
@@ -41,8 +41,8 @@ def header(active):
         <div class="dropdown glass">{"".join(dd_item(*d) for d in MENU_DD)}</div></li>
       <li data-dd><button class="nav-link" type="button" aria-expanded="false" aria-haspopup="true"{' aria-current="page"' if active=='story' else ''}>Mashal {CHEV}</button>
         <div class="dropdown glass">{"".join(dd_item(*d) for d in MASHAL_DD)}</div></li>
+      <li><a class="nav-link" href="gallery.html"{cur("gallery")}>Gallery</a></li>
       <li><a class="nav-link" href="visit.html"{cur("visit")}>Visit</a></li>
-      <li><a class="nav-link" href="order.html"{cur("order")}>Checkout</a></li>
     </ul>
     <div class="nav-tools">
       {theme_switch()}
@@ -55,29 +55,23 @@ def header(active):
 <div class="mnav glass" id="mnav" aria-label="Menu">
   <details><summary>Menu {PLUS}</summary><div>{"".join(f'<a href="{h}">{t}</a>' for h,_,t,_ in MENU_DD)}<a href="menu.html">Full menu</a></div></details>
   <details><summary>Mashal {PLUS}</summary><div>{"".join(f'<a href="{h}">{t}</a>' for h,_,t,_ in MASHAL_DD)}</div></details>
+  <a href="gallery.html">Gallery</a>
   <a href="visit.html">Visit</a>
-  <a href="order.html">Checkout</a>
   <div class="mnav-foot">{theme_switch()}<a class="btn btn-ink" href="menu.html">Aalu lelo</a></div>
 </div>'''
 
 FOOTER = '''<footer class="site-foot">
   <div class="wrap">
-    <div class="foot-top">
-      <figure class="foot-sign"><img src="assets/img/mashal-selfie-sm.webp" alt="Mashal Khan smiling" width="400" height="533" loading="lazy"><figcaption><p>&ldquo;Milte hain counter pe. Fries meri taraf se.&rdquo;</p><span>Mashal Khan, founder</span></figcaption></figure>
-      <div class="foot-news-box"><h4>Get the launch drop.</h4><p>One message when the doors open. Address, date and a first-week treat. No spam, sirf aalu.</p>
-        <form class="foot-news" data-simple="You&#39;re on the list!" novalidate><div class="field"><label class="sr-only" for="fnEmail">Email</label><input class="input" id="fnEmail" type="email" placeholder="you@email.com" required><span class="msg">Add a real email so we can reach you.</span></div><button class="btn btn-sky" type="submit">Notify me</button></form></div>
+    <div class="fx">
+      <a class="fx-brand" href="index.html" aria-label="Aalu home"><img src="assets/img/logo.png" alt="Aalu" width="258" height="82" loading="lazy"></a>
+      <p class="fx-info"><b>Al Murtaza Commercial, DHA Phase 8</b>Wed and Thu 6 pm to 12 am<br>Fri to Sun 6 pm to 2 am</p>
+      <nav class="fx-links" aria-label="Footer"><a href="menu.html">Menu</a><a href="story.html">Mashal</a><a href="gallery.html">Gallery</a><a href="visit.html">Visit</a><a href="https://instagram.com/aalu_co" target="_blank" rel="noopener">Instagram</a></nav>
     </div>
-    <nav class="foot-grid" aria-label="Footer">
-      <div><h4>Eat</h4><a href="menu.html#burgers">Burgers</a><a href="menu.html#fries">Fries</a><a href="menu.html#loaded">Loaded Aalu</a><a href="menu.html#bites">Drinks</a></div>
-      <div><h4>Aalu</h4><a href="story.html">Mashal</a><a href="story.html#story">Our story</a><a href="visit.html">Visit</a><a href="visit.html#faq">FAQ</a></div>
-      <div><h4>Say hi</h4><a class="foot-pill" href="https://instagram.com/aalu_co" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>@aalu_co</a><a class="foot-pill" href="#" data-chat-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Aalu Bot</a><a href="order.html">Checkout</a></div>
-    </nav>
-    <div class="foot-legal"><span>© <span id="yr">2026</span> Aalu. Burger bhi hamare side hai.</span><span>Site by <a href="https://nexlyr.solutions" target="_blank" rel="noopener">Nexlyr Solutions</a></span></div>
+    <div class="fx-leg"><span>© <span id="yr">2026</span> Aalu, Karachi. Burger bhi hamare side hai.</span><span>Site by <a href="https://nexlyr.solutions" target="_blank" rel="noopener" style="font:inherit;min-height:0;text-decoration:underline">Nexlyr Solutions</a></span></div>
   </div>
-  <div class="foot-mark" aria-hidden="true"><span class="fm-word">Aalu</span><span class="fm-dot"></span><img src="assets/img/mascot.png" alt="" width="199" height="253" loading="lazy"></div>
 </footer>'''
 
-QUICK = ["Best burger?", "Fries flavours", "Who is Mashal?", "How do I order?", "Kitne ka hai?", "Where are you?"]
+QUICK = ["Best burger?", "Which fries?", "Who is Mashal?", "How do I order?", "Kitne ka hai?", "Where are you?"]
 OVERLAYS = f'''<div class="overlay" aria-hidden="true"></div>
 <div class="modal" id="productModal" role="dialog" aria-modal="true"></div>
 <div class="modal info-modal" id="infoModal" role="dialog" aria-modal="true" aria-label="Details"></div>
@@ -85,7 +79,7 @@ OVERLAYS = f'''<div class="overlay" aria-hidden="true"></div>
 <aside class="drawer glass" role="dialog" aria-modal="true" aria-label="Your cart">
   <div class="drawer-head"><h2>Your bag</h2><button class="icon-btn" type="button" data-close aria-label="Close cart">{X}</button></div>
   <div class="drawer-body"></div>
-  <div class="drawer-foot" hidden><div class="sum"><span>Subtotal</span><b class="d-sub">Rs. 0</b></div><p style="font-size:13px;color:var(--muted);margin:4px 0 14px">Delivery is added at checkout. Pickup is free.</p><a class="btn btn-sky btn-lg" style="width:100%" href="order.html">Checkout</a></div>
+  <div class="drawer-foot" hidden><div class="sum"><span>Subtotal</span><b class="d-sub">Rs. 0</b></div><p style="font-size:13px;color:var(--muted);margin:4px 0 14px">Pick up at the counter. No delivery during soft launch.</p><a class="btn btn-sky btn-lg" style="width:100%" href="order.html">Checkout</a></div>
 </aside>
 <div class="toast glass" role="status" aria-live="polite"><img src="assets/img/mascot.png" alt="" width="40" height="51"><div><b></b><small></small></div></div>
 <div class="cookie glass" role="region" aria-label="Cookie choices">
@@ -115,10 +109,13 @@ PRELOADER = '''<div class="preloader" aria-hidden="true">
 
 JSONLD = {
   "@context": "https://schema.org", "@type": "Restaurant", "name": "Aalu", "url": SITE + "/",
-  "logo": SITE + "/assets/img/logo.png", "image": SITE + f"/assets/og/og-home.jpg",
-  "servesCuisine": ["Burgers", "Fries", "Fast food"], "priceRange": "Rs. 450 – Rs. 1,690",
+  "logo": SITE + "/assets/img/logo.png", "image": SITE + "/assets/og/og-home.jpg",
+  "servesCuisine": ["Fries", "Burgers", "Fast food"], "priceRange": "Rs. 180 – Rs. 1,199",
   "slogan": "We make burgers too", "founder": {"@type": "Person", "name": "Mashal Khan"},
-  "address": {"@type": "PostalAddress", "addressLocality": "Karachi", "addressCountry": "PK"},
+  "address": {"@type": "PostalAddress", "streetAddress": "Shop No. 1, Plot C-23 C/II, Lane 1, Al Murtaza Commercial, DHA Phase 8", "addressLocality": "Karachi", "addressCountry": "PK"},
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Thursday"], "opens": "18:00", "closes": "00:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday", "Sunday"], "opens": "18:00", "closes": "02:00"}],
   "sameAs": ["https://instagram.com/aalu_co"], "hasMenu": SITE + "/menu.html"
 }
 

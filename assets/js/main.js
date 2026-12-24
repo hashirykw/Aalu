@@ -5,6 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const money = n => "Rs. " + Math.round(n).toLocaleString("en-PK");
+  const priceTxt = it => it.price ? money(it.price) : "Price at counter";
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -141,10 +142,11 @@
   window.aaluSay = say;
 
   /* ---------------- cart ---------------- */
-  let cart = store.get("aalu-cart", []);
+  let cart = store.get("aalu-cart", []).filter(l => byId(l.id));
   const lineKey = l => l.id + "|" + (l.opts || []).sort().join(",") + "|" + (l.dip || "");
-  const lineUnit = l => { const it = byId(l.id); if (!it) return 0; const ops = D.options[it.type] || []; return it.price + (l.opts || []).reduce((s, o) => s + (ops.find(x => x.id === o)?.price || 0), 0); };
+  const lineUnit = l => { const it = byId(l.id); if (!it) return 0; const ops = D.options[it.type] || []; return (it.price || 0) + (l.opts || []).reduce((s, o) => s + (ops.find(x => x.id === o)?.price || 0), 0); };
   const subtotal = () => cart.reduce((s, l) => s + lineUnit(l) * l.qty, 0);
+  const unpriced = () => cart.some(l => byId(l.id) && !byId(l.id).price);
   const count = () => cart.reduce((s, l) => s + l.qty, 0);
   function saveCart() { store.set("aalu-cart", cart); renderCart(); document.dispatchEvent(new Event("aalu:cart")); }
   function addToCart(id, qty = 1, opts = [], dip = "") {
@@ -154,9 +156,9 @@
     saveCart();
     $$(".cart-count").forEach(c => { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); });
     const it = byId(id);
-    say("Added! " + (qty > 1 ? qty + "× " : "") + it.name, ["Aalu lelo, aur lelo.", "Bun bhi aalu ka hai.", "Good choice. Mashal approves."][Math.floor(Math.random() * 3)]);
+    say("Added! " + (qty > 1 ? qty + "× " : "") + it.name, ["Aalu lelo, aur lelo.", "Good choice.", "Diet kal se."][Math.floor(Math.random() * 3)]);
   }
-  window.aaluCart = { add: addToCart, get: () => cart, subtotal, count, clear() { cart = []; saveCart(); }, lineUnit, set(i, q) { if (q <= 0) cart.splice(i, 1); else cart[i].qty = q; saveCart(); } };
+  window.aaluCart = { add: addToCart, get: () => cart, subtotal, count, unpriced, clear() { cart = []; saveCart(); }, lineUnit, set(i, q) { if (q <= 0) cart.splice(i, 1); else cart[i].qty = q; saveCart(); } };
   const optLabel = l => { const it = byId(l.id); const ops = D.options[it?.type] || []; return [...(l.opts || []).map(o => ops.find(x => x.id === o)?.label).filter(Boolean), l.dip ? "Dip: " + l.dip : ""].filter(Boolean).join(" · "); };
   window.aaluOptLabel = optLabel;
   function cartLines(compact) {
@@ -164,7 +166,7 @@
       const it = byId(l.id); if (!it) return "";
       return `<div class="ci">${picture(it, true)}<div><b>${it.name}</b><small>${optLabel(l) || it.tag}</small>
         ${compact ? `<small>Qty ${l.qty}</small>` : `<div class="qty sm" style="margin-top:6px"><button type="button" data-q="${i}" data-d="-1" aria-label="One less">−</button><output>${l.qty}</output><button type="button" data-q="${i}" data-d="1" aria-label="One more">+</button></div>`}</div>
-        <div class="right"><b>${money(lineUnit(l) * l.qty)}</b>${compact ? "" : `<button class="rm" type="button" data-rm="${i}">Remove</button>`}</div></div>`;
+        <div class="right"><b>${it.price ? money(lineUnit(l) * l.qty) : "At counter"}</b>${compact ? "" : `<button class="rm" type="button" data-rm="${i}">Remove</button>`}</div></div>`;
     }).join("");
   }
   window.aaluCartLines = cartLines;
@@ -177,9 +179,9 @@
       foot.hidden = true; return;
     }
     foot.hidden = false;
-    const hasFries = cart.some(l => byId(l.id)?.cat === "fries" || (l.opts || []).includes("meal"));
-    body.innerHTML = cartLines(false) + (hasFries ? "" : `<div class="upsell"><img src="${img("fries-classic", true)}" alt="Classic fries" width="56" height="56"><p>Burger without fries? Hum judge karenge.</p><button class="btn btn-sm btn-ink" type="button" data-add="classic-fries">Add ${money(450)}</button></div>`);
-    $(".d-sub", foot).textContent = money(subtotal());
+    const hasFries = cart.some(l => ["fries", "bowls"].includes(byId(l.id)?.cat));
+    body.innerHTML = cartLines(false) + (hasFries ? "" : `<div class="upsell"><img src="${img("p-thick-cut", true)}" alt="Thick cut fries" width="56" height="56"><p>Aalu place pe, bina aalu ke? Hum judge karenge.</p><button class="btn btn-sm btn-ink" type="button" data-add="thick-cut">Add ${money(180)}</button></div>`);
+    $(".d-sub", foot).textContent = money(subtotal()) + (unpriced() ? " + counter items" : "");
   }
   document.addEventListener("click", e => {
     const q = e.target.closest("[data-q]"); if (q) { const i = +q.dataset.q; window.aaluCart.set(i, cart[i].qty + +q.dataset.d); }
@@ -194,7 +196,7 @@
   function openProduct(id) {
     const it = byId(id); if (!it || !pm) return;
     const ops = D.options[it.type] || [];
-    const needsDip = ["fries", "bites"].includes(it.type);
+    const needsDip = false;
     let qty = 1;
     pm.innerHTML = `<button class="icon-btn modal-close" data-close aria-label="Close">${ICON.x}</button>
       <div class="pm"><div class="pm-img">${picture(it)}</div>
@@ -203,11 +205,11 @@
         ${ops.length ? `<div class="lbl" style="font:600 15px var(--f-display);margin:6px 0 8px">Make it yours</div>` + ops.map(o => `<label class="opt"><input type="checkbox" value="${o.id}"><span>${o.label}</span><em>+${money(o.price)}</em></label>`).join("") : ""}
         ${needsDip ? `<div class="field" style="margin-top:10px"><span class="lbl" id="dipL">Pick a dip</span><select data-select aria-labelledby="dipL" class="pm-dip">${D.dips.map(d => `<option>${d}</option>`).join("")}</select></div>` : ""}
         <div class="pm-foot"><div class="qty"><button type="button" class="qm" aria-label="One less">−</button><output class="qo">1</output><button type="button" class="qp" aria-label="One more">+</button></div>
-        <button class="btn btn-sky btn-lg pm-add" type="button">Add · <span class="pm-total">${money(it.price)}</span></button></div>
+        <button class="btn btn-sky btn-lg pm-add" type="button">Add · <span class="pm-total">${priceTxt(it)}</span></button></div>
       </div></div>`;
     pm.setAttribute("aria-labelledby", "pmTitle");
     enhanceSelects(pm);
-    const total = () => { const extra = $$(".opt input:checked", pm).reduce((s, c) => s + (ops.find(o => o.id === c.value)?.price || 0), 0); $(".pm-total", pm).textContent = money((it.price + extra) * qty); };
+    const total = () => { const extra = $$(".opt input:checked", pm).reduce((s, c) => s + (ops.find(o => o.id === c.value)?.price || 0), 0); $(".pm-total", pm).textContent = it.price ? money((it.price + extra) * qty) : "Price at counter"; };
     $$(".opt input", pm).forEach(c => c.addEventListener("change", total));
     $(".qm", pm).onclick = () => { qty = Math.max(1, qty - 1); $(".qo", pm).textContent = qty; total(); };
     $(".qp", pm).onclick = () => { qty = Math.min(20, qty + 1); $(".qo", pm).textContent = qty; total(); };
@@ -237,7 +239,7 @@
     const list = D.items.filter(i => i.cat === c.id);
     im.innerHTML = `<button class="icon-btn modal-close" data-close aria-label="Close">${ICON.x}</button>
       <div class="pm-body" style="padding:30px"><h2 style="margin-top:0">${c.name}</h2><p>${c.line} Tap one to customise it.</p>
-      <div style="display:grid;gap:10px">${list.map(it => `<div class="ci card" style="padding:10px 12px;box-shadow:3px 3px 0 var(--shadow);cursor:pointer;grid-template-columns:64px 1fr auto" data-item="${it.id}" tabindex="0" role="button">${picture(it, true)}<div><b>${it.name}${chili(it.spice)}</b><small>${it.desc}</small></div><div class="right"><b>${money(it.price)}</b><button class="btn btn-sm btn-butter" type="button" data-add="${it.id}" aria-label="Add ${it.name}">${ICON.plus}</button></div></div>`).join("")}</div>
+      <div style="display:grid;gap:10px">${list.map(it => `<div class="ci card" style="padding:10px 12px;box-shadow:3px 3px 0 var(--shadow);cursor:pointer;grid-template-columns:64px 1fr auto" data-item="${it.id}" tabindex="0" role="button">${picture(it, true)}<div><b>${it.name}${chili(it.spice)}</b><small>${it.desc}</small></div><div class="right"><b>${it.price ? money(it.price) : ""}</b><button class="btn btn-sm btn-butter" type="button" data-add="${it.id}" aria-label="Add ${it.name}">${ICON.plus}</button></div></div>`).join("")}</div>
       <a class="btn btn-sky" style="margin-top:18px" href="menu.html#${c.id}">See the full ${c.name.toLowerCase()} menu</a></div>`;
     im.setAttribute("aria-label", c.name);
     showLayer(im);
@@ -250,10 +252,10 @@
   });
 
   /* ---------------- menu renderers ---------------- */
-  const card = it => `<article class="card item tilt" data-item="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${money(it.price)}. Open details">
+  const card = it => `<article class="card item tilt" data-item="${it.id}" tabindex="0" role="button" aria-label="${it.name}, ${priceTxt(it)}. Open details">
       <div class="item-img">${picture(it, false)}<span class="tag">${it.tag}</span></div>
       <div class="item-body"><h3>${it.name}${chili(it.spice)}</h3><p>${it.desc}</p>
-      <div class="item-foot"><span class="price"><small>Rs.</small>${it.price.toLocaleString("en-PK")}</span>
+      <div class="item-foot">${it.price ? `<span class="price"><small>Rs.</small>${it.price.toLocaleString("en-PK")}</span>` : `<span class="price" style="font-size:15px;font-weight:600">Price at counter</span>`}
       <button class="btn btn-sm btn-butter" type="button" data-add="${it.id}" aria-label="Add ${it.name} to cart">${ICON.plus} Add</button></div></div></article>`;
   window.aaluCard = card;
   $$("[data-items]").forEach(el => { el.innerHTML = el.dataset.items.split(",").map(id => byId(id.trim())).filter(Boolean).map(card).join(""); });
@@ -264,11 +266,11 @@
       const mode = sortSel?.value || "popular";
       menuRoot.innerHTML = D.categories.map(c => {
         let list = D.items.filter(i => i.cat === c.id);
-        if (mode === "low") list = list.sort((a, b) => a.price - b.price);
-        if (mode === "high") list = list.sort((a, b) => b.price - a.price);
+        if (mode === "low") list = list.sort((a, b) => (a.price || 1e6) - (b.price || 1e6));
+        if (mode === "high") list = list.sort((a, b) => (b.price || 0) - (a.price || 0));
         if (mode === "spicy") list = list.sort((a, b) => b.spice - a.spice);
-        return `<section class="menu-sec" id="${c.id}" aria-labelledby="h-${c.id}"><div class="shead"><div><h2 class="h2" id="h-${c.id}">${c.name}</h2><p>${c.line}</p></div><span class="tag tag-ghost">${list.length} items</span></div>
-          <div class="grid-items">${list.map(card).join("")}</div></section>`;
+        return `<section class="menu-sec" id="${c.id}" aria-labelledby="h-${c.id}"><div class="shead"><div><h2 class="h2" id="h-${c.id}">${c.name}</h2><p>${c.line}</p></div><span class="tag tag-ghost">${list.length} ${list.length > 1 ? "items" : "item"}</span></div>
+          <div class="grid-items n${list.length}">${list.map(card).join("")}</div></section>`;
       }).join("");
       spy();
     };
@@ -347,31 +349,36 @@
   function syncFull() { const f = chat.classList.contains("full"); const b = $("[data-chat-full]"); if (b) { b.setAttribute("aria-label", f ? "Shrink chat" : "Open chat full screen"); b.innerHTML = f ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; } document.documentElement.style.overflow = f ? "hidden" : ""; }
   syncFull();
   launch?.addEventListener("click", () => chatOpen(true));
+  /* keep the chat button out of the way of the hero card and the footer */
+  if (launch) { const sees = new Set(); const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? sees.add(e.target) : sees.delete(e.target)); launch.classList.toggle("away", sees.size > 0); }, { threshold: .12 }); [$(".hx"), $(".site-foot")].forEach(x => x && o.observe(x)); }
   $("[data-chat-close]")?.addEventListener("click", () => chatOpen(false));
   $("[data-chat-full]")?.addEventListener("click", () => { chat.classList.toggle("full"); syncFull(); });
   $$("[data-chat-open]").forEach(b => b.addEventListener("click", () => chatOpen(true)));
   const bubble = (html, who = "bot") => { const m = document.createElement("div"); m.className = "msg " + who; m.innerHTML = html; cBody.append(m); cBody.scrollTop = cBody.scrollHeight; return m; };
-  const cards = ids => { const w = document.createElement("div"); w.className = "msg-cards"; w.innerHTML = ids.map(byId).map(it => `<div class="mcard">${picture(it, true)}<div><b>${it.name}</b><span>${money(it.price)}</span><button class="btn btn-sm btn-butter" type="button" data-add="${it.id}">${ICON.plus} Add</button></div></div>`).join(""); cBody.append(w); cBody.scrollTop = cBody.scrollHeight; };
+  const cards = ids => { const w = document.createElement("div"); w.className = "msg-cards"; w.innerHTML = ids.map(byId).map(it => `<div class="mcard">${picture(it, true)}<div><b>${it.name}</b><span>${priceTxt(it)}</span><button class="btn btn-sm btn-butter" type="button" data-add="${it.id}">${ICON.plus} Add</button></div></div>`).join(""); cBody.append(w); cBody.scrollTop = cBody.scrollHeight; };
   function botSay(html, then) {
     const t = document.createElement("div"); t.className = "msg bot typing"; t.innerHTML = "<i></i><i></i><i></i>"; cBody.append(t); cBody.scrollTop = cBody.scrollHeight;
     setTimeout(() => { t.remove(); bubble(html); then?.(); }, reduce ? 50 : 650 + Math.min(900, html.length * 6));
   }
-  function greet() { botSay("Hello Aalu! 👋 I'm <b>Aalu Bot</b>. Ask me about the menu, burgers, fries, Mashal, or how to order."); }
+  function greet() { botSay("Hello Aalu! 👋 I'm <b>Aalu Bot</b>. Ask me about fries, bowls, kumpir, burgers, Mashal, or when we open."); }
+  const of = c => () => cards(D.items.filter(i => i.cat === c).map(i => i.id));
   const brain = [
-    [/(hi|hello|salam|hey|aoa|assalam)/i, () => botSay("Walaikum salam, Aalu! Kya khaoge aaj? Burgers, fries, or a whole loaded aalu?")],
-    [/(best|recommend|suggest|kya khaun|popular|bestseller)/i, () => botSay("Easy. Start with <b>The OG Smash</b>, add <b>Loaded Chicken Fries</b>, and if you're brave, <b>The Spicy Mashal</b>.", () => cards(["og-smash", "loaded-chicken-fries", "spicy-mashal"]))],
-    [/(burger|smash|patty|bun)/i, () => botSay("Every burger sits on a <b>yellow potato bun</b>. Bun bhi aalu ka hai. Six on the menu:", () => cards(D.items.filter(i => i.cat === "burgers").map(i => i.id)))],
-    [/(fries|fry|chips)/i, () => botSay("Six fries moods. One potato. Pick your fighter:", () => cards(D.items.filter(i => i.cat === "fries").map(i => i.id)))],
-    [/(loaded|baked|jacket|cheese pull)/i, () => botSay("A whole baked aalu, loaded till it gives up:", () => cards(D.items.filter(i => i.cat === "loaded").map(i => i.id)))],
-    [/(drink|lemonade|thirsty|pani|margarita)/i, () => botSay("Thanda thanda:", () => cards(D.items.filter(i => i.type === "drink").map(i => i.id)))],
-    [/(spicy|hot|mirch|teekha)/i, () => botSay("Teekha chahiye? <b>The Spicy Mashal</b> is named after the boss. Just as fiery.", () => cards(["spicy-mashal", "desi-tikka", "masala-fries"]))],
-    [/(mashal|owner|founder|who.*(run|own)|boss|actress)/i, () => botSay("Aalu is <b>Mashal Khan's</b> baby. Karachi-born, Karachi Grammar School → McGill. You know her as Kinza in <i>Suno Chanda</i> and Lubna in <i>Parizaad</i>. Then she became a finance coach… and put her savings into potatoes. <a href='story.html'>Read her story</a>.")],
-    [/(order|how.*buy|checkout|cart|deliver)/i, () => botSay("Tap any item, pick extras, hit <b>Add</b>. Then open the cart and press <b>Checkout</b>. Delivery or pickup, cash or card. <a href='order.html'>Go to checkout</a>.")],
-    [/(price|cost|kitne|rate|sasta|cheap)/i, () => botSay("Ek achi price pe. <i>Literally.</i> Fries start at <b>Rs. 450</b>, burgers from <b>Rs. 1,150</b>. Full list on the <a href='menu.html'>menu</a>.")],
-    [/(where|location|address|kahan|branch|map)/i, () => botSay("The location drop is coming soon 👀 Follow <a href='https://instagram.com/aalu_co' target='_blank' rel='noopener'>@aalu_co</a> or leave your number on the <a href='visit.html'>Visit page</a> and we'll tell you first.")],
-    [/(time|open|hour|timing|kab)/i, () => botSay("Opening hours drop with the launch. Hum batayenge, promise. <a href='visit.html'>Get notified</a>.")],
-    [/(veg|vegetarian)/i, () => botSay("Veg friends: <b>Butter & Herb Aalu</b>, <b>Cheese Pull Aalu</b> and all six fries are for you.", () => cards(["butter-herb", "cheese-pull", "garlic-parm"]))],
-    [/(thank|shukriya|thanks)/i, () => botSay("Koi baat nahi, Aalu. 🥔")]
+    [/^\s*(hi|hello|salam|hey|aoa|assalam)/i, () => botSay("Walaikum salam, Aalu! Kya khaoge aaj? Fries, a loaded bowl, a kumpir or a burger?")],
+    [/(best|recommend|suggest|kya khaun|popular|first time)/i, () => botSay("First time? <b>Signature Fries</b>, a <b>Kumpir</b> to share for the cheese pull, and <b>The Special One</b> if you came hungry.", () => cards(["signature", "kumpir", "special-one"]))],
+    [/(kumpir|baked|jacket|cheese pull)/i, () => botSay("Kumpir is a whole baked aalu, mashed with cheese and loaded. Bring a fork and a friend.", of("kumpir"))],
+    [/(bowl|loaded|preset)/i, () => botSay("Four preset bowls, or build your own at the counter:", of("bowls"))],
+    [/(burger|smash|patty|bun)/i, () => botSay("We make burgers too. Three of them:", of("burgers"))],
+    [/(fries|fry|chips)/i, () => botSay("Three cuts. Signature is the house special.", of("fries"))],
+    [/(side|onion|ring|mozz|stick)/i, () => botSay("For the side of your side:", of("sides"))],
+    [/(spicy|mirch|teekha)/i, () => botSay("Teekha chahiye? The Nashville mozzarella sticks are the hot ones.", () => cards(["mozz-sticks"]))],
+    [/(mashal|owner|founder|who.*(run|own)|boss|actress)/i, () => botSay("Aalu is <b>Mashal Khan's</b>. Karachi-born, KGS then McGill. You know her as Kinza in <i>Suno Chanda</i> and Lubna in <i>Parizaad</i>. Then finance coach, then potatoes. <a href='story.html'>Read her story</a>.")],
+    [/(deliver|foodpanda|panda|ghar)/i, () => botSay("Aalu ghar tak abhi nahi aa sakta. It's <b>dine-in and takeaway only</b> during the soft launch. Delivery is coming soon, InshAllah.")],
+    [/(order|how.*buy|checkout|cart|bag)/i, () => botSay("Tap any item, hit <b>Add</b>, then open your bag. Pick up and pay at the counter. <a href='order.html'>Go to your bag</a>.")],
+    [/(price|cost|kitne|rate|sasta|cheap)/i, () => botSay("Ek achi price pe. <i>Literally.</i> Thick cut fries are <b>Rs. 180</b>, the Oklahoma is <b>Rs. 650</b>, The Special One is <b>Rs. 1,199</b>. <a href='menu.html'>Full menu</a>.")],
+    [/(where|location|address|kahan|branch|map)/i, () => botSay("Shop No. 1, Lane 1, <b>Al Murtaza Commercial, DHA Phase 8</b>, Karachi. <a href='visit.html'>Map and hours</a>.")],
+    [/(time|open|hour|timing|kab)/i, () => botSay("<b>Wed and Thu</b> 6 pm to 12 am. <b>Fri to Sun</b> 6 pm to 2 am. Soft-launch hours can change, so check <a href='https://instagram.com/aalu_co' target='_blank' rel='noopener'>@aalu_co</a> first.")],
+    [/(veg|vegetarian)/i, () => botSay("No meat in the name of these ones, but ask the counter how they're cooked:", () => cards(["signature", "garlic-parsley", "garlic-mushroom"]))],
+    [/(thank|shukriya|thanks)/i, () => botSay("Koi baat nahi, Aalu. I hope life is kind to you.")]
   ];
   function reply(text) {
     const hit = brain.find(([re]) => re.test(text));
@@ -382,6 +389,95 @@
     bubble(v.replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])), "me"); inp.value = ""; reply(v);
   });
   $$(".chat-quick button").forEach(b => b.addEventListener("click", () => { bubble(b.textContent, "me"); reply(b.dataset.q || b.textContent); }));
+
+
+  /* ---------------- open now (Karachi time) ---------------- */
+  (() => {
+    const els = $$("[data-open-now]"); const k = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Karachi" }));
+    const d = k.getDay(), h = k.getHours() + k.getMinutes() / 60, y = (d + 6) % 7, H = D.hours;
+    const f = v => { v = v % 24; return (v % 12 || 12) + (v >= 12 ? " pm" : " am"); };
+    let t;
+    if (H[y] && h + 24 < H[y][1]) t = "Open till " + f(H[y][1]);
+    else if (H[d] && h >= H[d][0] && h < H[d][1]) t = "Open till " + f(H[d][1]);
+    else if (H[d] && h < H[d][0]) t = "Opens at " + f(H[d][0]);
+    else { let n = 1; while (!H[(d + n) % 7]) n++; t = "Opens " + (n === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(d + n) % 7]) + ", " + f(H[(d + n) % 7][0]); }
+    els.forEach(e => (e.textContent = t));
+    $$(".hours [data-d]").forEach(li => li.classList.toggle("today", li.dataset.d.split(",").includes(String(d))));
+  })();
+
+  /* ---------------- theatre: real clips of every dish ---------------- */
+  $$("[data-theatre]").forEach(root => {
+    const vids = $$("video", root), tabs = $(".th-tabs", root), list = $(".th-list", root), pause = $(".th-pause", root);
+    let cat = D.categories[0].id, items = [], i = 0, v = 0, inView = false, stopped = reduce, raf;
+    tabs.innerHTML = D.categories.map(c => `<button type="button" role="tab" data-c="${c.id}">${c.name}</button>`).join("");
+    const icon = () => { pause.innerHTML = stopped ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; pause.setAttribute("aria-label", stopped ? "Play the video" : "Pause the video"); };
+    const show = n => {
+      i = n; const it = items[i], old = vids[v]; v ^= 1; const nw = vids[v];
+      nw.poster = img(it.img); nw.src = `assets/clips/${it.clip}.mp4`; nw.setAttribute("aria-label", it.name + " being served"); nw.removeAttribute("aria-hidden"); old.setAttribute("aria-hidden", "true");
+      nw.classList.add("on"); nw.classList.remove("off"); old.classList.remove("on"); old.classList.add("off"); old.pause();
+      if (inView && !stopped) nw.play().catch(() => {});
+      $$(".th-i", list).forEach((b, x) => { b.classList.toggle("on", x === i); b.style.setProperty("--p", 0); });
+    };
+    const setCat = (c, n = 0) => {
+      cat = c; items = D.items.filter(x => x.cat === c);
+      $$("button", tabs).forEach(b => b.setAttribute("aria-selected", String(b.dataset.c === c)));
+      list.innerHTML = items.map((it, x) => `<button class="th-i" type="button" data-n="${x}"><b>${it.name}</b><em>${priceTxt(it)}</em><p>${it.desc}</p></button>`).join("") + `<button class="btn btn-sky th-open" type="button">Add to bag</button>`;
+      show(n);
+    };
+    let hold = 0;
+    const tick = () => {
+      const x = vids[v]; if (x.duration) $(".th-i.on", list)?.style.setProperty("--p", Math.min(1, x.currentTime / x.duration).toFixed(3));
+      if (x.ended && !hold && !stopped) hold = setTimeout(() => { hold = 0; if (!inView || stopped) return; if (i + 1 < items.length) show(i + 1); else { const k = D.categories.findIndex(c => c.id === cat); setCat(D.categories[(k + 1) % D.categories.length].id); } }, 1100);
+      raf = inView ? requestAnimationFrame(tick) : 0;
+    };
+    const stopHold = () => { clearTimeout(hold); hold = 0; };
+    tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { stopHold(); setCat(b.dataset.c); } });
+    list.addEventListener("click", e => { if (e.target.closest(".th-open")) return addToCart(items[i].id); const b = e.target.closest(".th-i"); if (b) { stopHold(); show(+b.dataset.n); } });
+    pause.addEventListener("click", () => { stopped = !stopped; icon(); stopHold(); stopped ? vids[v].pause() : vids[v].play().catch(() => {}); });
+    icon(); setCat(cat);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { if (!stopped) vids[v].play().catch(() => {}); if (!raf) tick(); } else { vids[v].pause(); stopHold(); } }, { threshold: .3 }).observe(root);
+  });
+
+  /* lazy background clips */
+  $$("video[data-src]").forEach(x => new IntersectionObserver(([e]) => { if (e.isIntersecting && !reduce) { if (!x.src) x.src = x.dataset.src; x.play().catch(() => {}); } else x.pause(); }, { rootMargin: "120px" }).observe(x));
+
+  /* ---------------- gallery wall + lightbox ---------------- */
+  const galRoots = $$("[data-gallery]");
+  if (galRoots.length) {
+    const lb = document.createElement("dialog"); lb.className = "lbx"; lb.setAttribute("aria-label", "Gallery viewer");
+    const arrow = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    lb.innerHTML = `<div class="lb-stage"></div><div><div class="lb-bar"><b></b><span class="lb-c"></span></div><div class="lb-strip"></div></div><button class="lb-btn lb-x" type="button" aria-label="Close">${ICON.x}</button><button class="lb-btn lb-p" type="button" aria-label="Previous">${arrow("M15 5l-7 7 7 7")}</button><button class="lb-btn lb-n" type="button" aria-label="Next">${arrow("M9 5l7 7-7 7")}</button>`;
+    document.body.append(lb);
+    const st = $(".lb-stage", lb), strip = $(".lb-strip", lb); let set = [], n = 0, from = null;
+    const media = g => g.v ? `<video src="assets/clips/${g.v}.mp4" poster="${img(g.s)}" ${reduce ? "controls" : "autoplay"} loop muted playsinline style="width:min(1280px,100%);aspect-ratio:16/9;object-fit:cover"></video>` : `<img src="${img(g.s)}" alt="${g.t}">`;
+    const paint = () => { const g = set[n]; st.innerHTML = media(g); $("b", lb).textContent = g.t; $(".lb-c", lb).textContent = `${n + 1} / ${set.length}`; $$("button", strip).forEach((b, i) => b.classList.toggle("on", i === n)); const on = strip.children[n]; if (on) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + 29, behavior: "smooth" }); };
+    const move = d => { n = (n + d + set.length) % set.length; paint(); if (!reduce) st.firstElementChild.animate([{ opacity: 0, transform: `translateX(${d * 60}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" }); };
+    const swap = (fn, a, b) => { if (!document.startViewTransition || reduce || !a) return fn(); a.style.viewTransitionName = "shot"; const t = document.startViewTransition(() => { a.style.viewTransitionName = ""; fn(); const e = b(); if (e) e.style.viewTransitionName = "shot"; }); t.finished.finally(() => { const e = b(); if (e) e.style.viewTransitionName = ""; }); };
+    const open = (tile, list, i) => { set = list; n = i; from = tile; strip.innerHTML = set.map((g, x) => `<button type="button" data-x="${x}" aria-label="${g.t}"><img src="${img(g.s, true)}" alt="" loading="lazy"></button>`).join(""); swap(() => { lb.showModal(); document.documentElement.style.overflow = "hidden"; paint(); }, tile, () => st.firstElementChild); };
+    const shut = () => { swap(() => { lb.close(); st.innerHTML = ""; }, st.firstElementChild, () => from); };
+    lb.addEventListener("close", () => { document.documentElement.style.overflow = ""; from?.focus({ preventScroll: true }); });
+    lb.addEventListener("cancel", e => { e.preventDefault(); shut(); });
+    $(".lb-x", lb).onclick = shut; $(".lb-p", lb).onclick = () => move(-1); $(".lb-n", lb).onclick = () => move(1);
+    strip.onclick = e => { const b = e.target.closest("button"); if (b) { n = +b.dataset.x; paint(); } };
+    st.onclick = e => { if (e.target === st) shut(); };
+    lb.addEventListener("keydown", e => { if (e.key === "ArrowRight") move(1); if (e.key === "ArrowLeft") move(-1); });
+    let sx = null; st.addEventListener("pointerdown", e => (sx = e.clientX)); st.addEventListener("pointerup", e => { if (sx !== null && Math.abs(e.clientX - sx) > 45) move(e.clientX < sx ? 1 : -1); sx = null; });
+    galRoots.forEach(root => {
+      const lim = +root.dataset.limit || 99; let f = "all", list = [];
+      const io = new IntersectionObserver(es => es.forEach(e => { const x = $("video", e.target); if (!x) return; if (e.isIntersecting && !reduce) { if (!x.src) { x.src = x.dataset.v; x.addEventListener("playing", () => e.target.classList.add("play"), { once: true }); } x.play().catch(() => {}); } else x.pause(); }), { threshold: .35 });
+      const draw = () => {
+        list = D.gallery.filter(g => f === "all" || g.c === f).slice(0, lim);
+        root.innerHTML = list.map((g, i) => `<button class="gt ${f === "all" ? g.z || "" : f === "food" ? "" : "t"}" type="button" data-g="${i}" aria-label="Open: ${g.t}"><img src="${img(g.s, !g.z || g.z === "t")}" alt="${g.t}" loading="lazy" decoding="async" width="480" height="${/^p-/.test(g.s) ? 300 : 720}">${g.v && g.z ? `<video data-v="assets/clips/${g.v}.mp4" muted loop playsinline preload="none" tabindex="-1"></video>` : ""}<span>${g.t}</span></button>`).join("");
+        $$(".gt", root).forEach(t => io.observe(t));
+      };
+      draw();
+      root.addEventListener("click", e => { const b = e.target.closest(".gt"); if (b) open(b, list, +b.dataset.g); });
+      if (root.classList.contains("full")) $$(".gal-filter button").forEach(b => b.addEventListener("click", () => { f = b.dataset.f; $$(".gal-filter button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (document.startViewTransition && !reduce) document.startViewTransition(draw); else draw(); }));
+    });
+  }
+
+  /* map: only loads Google when asked */
+  $("[data-map]")?.addEventListener("click", e => { const m = e.currentTarget.closest(".vs-map"); const fr = document.createElement("iframe"); fr.title = "Map to Aalu, DHA Phase 8"; fr.loading = "lazy"; fr.src = "https://www.google.com/maps?q=" + encodeURIComponent("Aalu, Lane 1, Al Murtaza Commercial, DHA Phase 8, Karachi") + "&output=embed"; m.append(fr); e.currentTarget.remove(); });
 
   /* ---------------- ticker: clone the group for a seamless loop ---------------- */
   $$(".ticker-track").forEach(t => { const g = $(".tk-group", t); if (!g) return; const c = g.cloneNode(true); c.setAttribute("aria-hidden", "true"); t.append(c); });

@@ -1,76 +1,86 @@
 /* Aalu menu + site config.
-   PRICES AND ITEM NAMES ARE PLACEHOLDERS: confirm with the client before launch.
+   ITEMS follow Aalu's own "3 types of fries / 4 preset bowls / 3 burgers / sides" menu reels.
+   PRICES: only publicly reported ones are filled in (Dec 2026). price:null shows "Price at counter".
+   Confirm every price with the client before launch.
    Set WHATSAPP to a number like "923001234567" to send orders to WhatsApp. */
 window.AALU = {
   WHATSAPP: "",
-  DELIVERY_FEE: 150,
   INSTAGRAM: "https://instagram.com/aalu_co",
+  /* 0 = Sunday. [open, close] in 24h Karachi time; close past midnight is > 24. From the Google listing. */
+  hours: { 0: [18, 26], 3: [18, 24], 4: [18, 24], 5: [18, 26], 6: [18, 26] },
   categories: [
-    { id: "burgers", name: "Burgers", line: "On a yellow potato bun. Obviously." },
-    { id: "fries", name: "Fries", line: "Six moods. One potato." },
-    { id: "loaded", name: "Loaded Aalu", line: "A whole baked aalu, loaded till it gives up." },
-    { id: "bites", name: "Bites & drinks", line: "For the side of your side." }
+    { id: "fries", name: "Fries", line: "Three cuts. One potato. No wrong answer." },
+    { id: "bowls", name: "Loaded bowls", line: "Four preset bowls. Or build your own at the counter." },
+    { id: "kumpir", name: "Kumpir", line: "A whole baked aalu, loaded till it gives up." },
+    { id: "burgers", name: "Burgers", line: "Three of them. Burger bhi hamare side hai." },
+    { id: "sides", name: "Sides", line: "For the side of your side." }
   ],
   items: [
-    // Burgers
-    { id: "og-smash", cat: "burgers", name: "The OG Smash", price: 1150, img: "burger-smash", tag: "Bestseller",
-      desc: "Smashed beef patty, melted cheddar, pickles and our Aalu sauce on a toasted potato bun.", spice: 0, type: "burger" },
-    { id: "double-trouble", cat: "burgers", name: "Double Trouble", price: 1590, img: "burger-plate", tag: "Big hunger",
-      desc: "Two smashed patties, double cheese, caramelised onions. Napkins not included in your dignity.", spice: 0, type: "burger" },
-    { id: "crispy-aalu", cat: "burgers", name: "Crispy Chicken Aalu", price: 1190, img: "burger-crispy", tag: "Crowd favourite",
-      desc: "Buttermilk fried chicken, crunchy slaw, cheese and garlic mayo on a potato bun.", spice: 1, type: "burger" },
-    { id: "spicy-mashal", cat: "burgers", name: "The Spicy Mashal", price: 1290, img: "burger-hand", tag: "Boss's pick",
-      desc: "Hot fried chicken, jalapeños, sriracha mayo and pickled onions. Named after the boss. Just as fiery.", spice: 3, type: "burger" },
-    { id: "desi-tikka", cat: "burgers", name: "Desi Tikka Burger", price: 1190, img: "buns-toast", tag: "Desi",
-      desc: "Tikka-spiced grilled chicken, mint mayo, onions and a squeeze of lemon.", spice: 2, type: "burger" },
-    { id: "truffle-shroom", cat: "burgers", name: "Truffle Shroom Smash", price: 1690, img: "burger-build", tag: "Fancy aalu",
-      desc: "Beef smash, sautéed mushrooms, Swiss cheese and truffle mayo.", spice: 0, type: "burger" },
-    // Fries
-    { id: "classic-fries", cat: "fries", name: "Classic Salted", price: 450, img: "fries-classic", tag: "The basic",
-      desc: "Thick-cut, double-fried, sea salt. The one that started it all.", spice: 0, type: "fries" },
-    { id: "masala-fries", cat: "fries", name: "Masala Fries", price: 520, img: "fries-bowl", tag: "Desi",
-      desc: "Tossed hot in our house masala. Chaat vibes, fries body.", spice: 2, type: "fries" },
-    { id: "peri-fries", cat: "fries", name: "Peri Peri Fries", price: 520, img: "fries-fly", tag: "Spicy",
-      desc: "Smoky peri peri dust with a lemon kick.", spice: 2, type: "fries" },
-    { id: "garlic-parm", cat: "fries", name: "Garlic Parm Fries", price: 690, img: "fryer", tag: "New",
-      desc: "Garlic butter, parmesan snow and herbs.", spice: 0, type: "fries" },
-    { id: "cheese-fries", cat: "fries", name: "Cheese Sauce Fries", price: 690, img: "sauce-pour", tag: "Melty",
-      desc: "Our fries drowned in warm cheddar sauce. No regrets.", spice: 0, type: "fries" },
-    { id: "loaded-chicken-fries", cat: "fries", name: "Loaded Chicken Fries", price: 990, img: "loaded-fries", tag: "Bestseller",
-      desc: "Fries, crispy chicken, cheese sauce, mustard mayo and jalapeños in an Aalu boat.", spice: 1, type: "fries" },
-    // Loaded Aalu
-    { id: "cheese-pull", cat: "loaded", name: "Cheese Pull Aalu", price: 890, img: "cheese-pull", tag: "Viral",
-      desc: "A whole baked potato, mashed open and buried in melted mozzarella.", spice: 0, type: "loaded" },
-    { id: "chicken-loaded", cat: "loaded", name: "Crispy Chicken Loaded Aalu", price: 1090, img: "loaded-aalu", tag: "Meal in a potato",
-      desc: "Baked aalu, crispy chicken, cheese, house sauces and spring onions.", spice: 1, type: "loaded" },
-    { id: "butter-herb", cat: "loaded", name: "Butter & Herb Aalu", price: 690, img: "baked-aalu", tag: "Comfort",
-      desc: "Fluffy baked potato, salted butter, herbs and a little sour cream.", spice: 0, type: "loaded" },
-    // Bites & drinks
-    { id: "chicken-bites", cat: "bites", name: "Crispy Chicken Bites", price: 750, img: "bites", tag: "Shareable",
-      desc: "Golden boneless bites with two dips of your choice.", spice: 1, type: "bites" },
-    { id: "blue-lemonade", cat: "bites", name: "Aalu Blue Lemonade", price: 390, img: null, swatch: "sky", tag: "On brand",
-      desc: "Fresh lemonade in our signature sky blue. Tastes like summer.", spice: 0, type: "drink" },
-    { id: "mint-marg", cat: "bites", name: "Mint Margarita", price: 390, img: null, swatch: "butter", tag: "Fresh",
-      desc: "Mint, lemon, ice. Karachi heat's natural enemy.", spice: 0, type: "drink" },
-    { id: "soft-drink", cat: "bites", name: "Soft drink", price: 200, img: null, swatch: "spud", tag: "Classic",
-      desc: "Chilled can. You know the one.", spice: 0, type: "drink" }
+    { id: "signature", cat: "fries", name: "Signature Fries", price: null, img: "p-signature", cut: "d-signature", clip: "signature", tag: "House special",
+      desc: "Craggy, crunchy, seasoned all the way in. The house cut.", spice: 1, type: "fries" },
+    { id: "thick-cut", cat: "fries", name: "Thick Cut Fries", price: 180, img: "p-thick-cut", cut: "d-thick-cut", clip: "thick-cut", tag: "Belgian style",
+      desc: "Fat, golden and fluffy in the middle.", spice: 0, type: "fries" },
+    { id: "skin-on", cat: "fries", name: "Skin On Fries", price: null, img: "p-skin-on", clip: "skin-on", tag: "Full aalu",
+      desc: "Jacket stays on. More crunch, more potato.", spice: 0, type: "fries" },
+
+    { id: "garlic-parsley", cat: "bowls", name: "Garlic Butter Parsley", price: 400, img: "p-garlic-parsley", cut: "d-garlic-parsley", clip: "garlic-parsley", tag: "Signature fries",
+      desc: "Signature fries, garlic butter, crispy garlic and parsley.", spice: 0, type: "bowl" },
+    { id: "garlic-mushroom", cat: "bowls", name: "Garlic Mushroom Cheese", price: null, img: "p-garlic-mushroom", clip: "garlic-mushroom", tag: "Meat free",
+      desc: "Mushrooms, garlic and cheese sauce, zig-zagged all over.", spice: 0, type: "bowl" },
+    { id: "chicken-cheese", cat: "bowls", name: "Chicken Cheese Loaded", price: null, img: "p-chicken-cheese", clip: "chicken-cheese", tag: "Loaded",
+      desc: "Chicken, cheese sauce and herbs, piled over fries.", spice: 1, type: "bowl" },
+    { id: "beef-smash", cat: "bowls", name: "Beef Smash Loaded", price: null, img: "p-beef-smash", clip: "beef-smash", tag: "Big hunger",
+      desc: "Smashed beef, onions and house sauce. A burger that forgot its bun.", spice: 1, type: "bowl" },
+
+    { id: "kumpir", cat: "kumpir", name: "Kumpir Loaded", price: 999, img: "p-kumpir-pull", cut: "d-kumpir", clip: "kumpir", tag: "The cheese pull",
+      desc: "A whole baked potato, mashed with cheese, sauced and showered in parsley.", spice: 0, type: "kumpir" },
+
+    { id: "oklahoma", cat: "burgers", name: "Oklahoma Burger", price: 650, img: "p-oklahoma", cut: "d-oklahoma", clip: "oklahoma", tag: "Single patty",
+      desc: "One smashed patty, grilled onions and melted cheese on a potato bun.", spice: 0, type: "burger" },
+    { id: "mushroom-melt", cat: "burgers", name: "Mushroom Melt", price: null, img: "p-mushroom-melt", cut: "d-mushroom-melt", clip: "mushroom-melt", tag: "Saucy",
+      desc: "Smashed patty, cheese and a very generous mushroom sauce.", spice: 0, type: "burger" },
+    { id: "special-one", cat: "burgers", name: "The Special One", price: 1199, img: "p-special-one", cut: "d-special-one", clip: "special-one", tag: "Double patty",
+      desc: "Two patties, cheese, mushroom sauce and the special sauce. Two hands needed.", spice: 0, type: "burger" },
+
+    { id: "onion-rings", cat: "sides", name: "Onion Rings", price: 250, img: "p-onion-rings", cut: "d-onion-rings", clip: "onion-rings", tag: "Crunchy",
+      desc: "Thick rings, loud crunch.", spice: 1, type: "side" },
+    { id: "mozz-sticks", cat: "sides", name: "Nashville Mozzarella Sticks", price: null, img: "p-mozz-pull", clip: "mozz-sticks", tag: "Teekha",
+      desc: "Hot Nashville crust, stretchy middle. A mild version is on the menu too.", spice: 3, type: "side" }
   ],
-  options: {
-    burger: [
-      { id: "meal", label: "Make it a meal (classic fries + drink)", price: 450 },
-      { id: "cheese", label: "Extra cheese", price: 150 },
-      { id: "patty", label: "Extra patty or fillet", price: 450 }
-    ],
-    fries: [
-      { id: "large", label: "Large size", price: 200 },
-      { id: "cheese", label: "Cheese sauce on top", price: 150 }
-    ],
-    loaded: [
-      { id: "cheese", label: "Double cheese", price: 150 },
-      { id: "jalapeno", label: "Jalapeños", price: 80 }
-    ],
-    bites: [{ id: "extra-dip", label: "Extra dip", price: 80 }],
-    drink: [{ id: "large", label: "Large", price: 100 }]
-  },
-  dips: ["Aalu sauce", "Garlic mayo", "Sriracha mayo", "Cheese sauce", "Mint mayo"]
+  options: { fries: [{ id: "cheese", label: "Cheese sauce", price: 100 }] },
+  dips: [],
+  /* gallery wall. cat: food | mashal | kitchen | making. size: b big, t tall, w wide */
+  gallery: [
+    { s: "p-kumpir-pull", c: "food", t: "The kumpir cheese pull", v: "kumpir", z: "b" },
+    { s: "m-cap", c: "mashal", t: "Boss. Also, aalu.", z: "t" },
+    { s: "p-oklahoma", c: "food", t: "Oklahoma Burger", v: "oklahoma" },
+    { s: "p-garlic-mushroom", c: "food", t: "Garlic Mushroom Cheese", v: "garlic-mushroom" },
+    { s: "m-laugh", c: "mashal", t: "Somebody said diet", z: "t" },
+    { s: "p-special-one", c: "food", t: "The Special One", v: "special-one", z: "b" },
+    { s: "p-onion-rings", c: "food", t: "Onion Rings", v: "onion-rings" },
+    { s: "k-smash", c: "kitchen", t: "The smash", z: "t" },
+    { s: "p-mozz-pull", c: "food", t: "Nashville mozzarella pull", v: "mozz-sticks" },
+    { s: "m-selfie", c: "mashal", t: "Milte hain counter pe", z: "t" },
+    { s: "p-beef-smash", c: "food", t: "Beef Smash Loaded", v: "beef-smash" },
+    { s: "p-thick-cut", c: "food", t: "Thick Cut Fries", v: "thick-cut" },
+    { s: "p-signature", c: "food", t: "Signature Fries", v: "signature", z: "w" },
+    { s: "k-napkin", c: "making", t: "Every tray has a note", z: "t" },
+    { s: "m-arms", c: "mashal", t: "Kitchen inspection", z: "t" },
+    { s: "k-crew", c: "kitchen", t: "The Aalus at work", z: "t" },
+    { s: "k-okay", c: "kitchen", t: "Quality control: 10/10", z: "t" },
+    { s: "p-chicken-cheese", c: "food", t: "Chicken Cheese Loaded", v: "chicken-cheese", z: "w" },
+    { s: "p-mushroom-melt", c: "food", t: "Mushroom Melt", v: "mushroom-melt" },
+    { s: "p-kumpir", c: "food", t: "Kumpir, before the fork" },
+    { s: "k-fryer", c: "kitchen", t: "Fresh out of the oil", z: "t" },
+    { s: "k-toss", c: "kitchen", t: "Season, toss, repeat", z: "t" },
+    { s: "m-teal", c: "mashal", t: "“Mashal has entered a partnership”", z: "t" },
+    { s: "m-site", c: "making", t: "Meri savings", z: "t" },
+    { s: "p-garlic-parsley", c: "food", t: "Garlic Butter Parsley", v: "garlic-parsley", z: "w" },
+    { s: "p-skin-on", c: "food", t: "Skin On Fries", v: "skin-on" },
+    { s: "k-buns", c: "kitchen", t: "Potato buns, toasting" },
+    { s: "k-baked", c: "kitchen", t: "Inside a kumpir", z: "t" },
+    { s: "m-smile", c: "mashal", t: "Hello Aalus!", z: "t" },
+    { s: "m-sofa", c: "making", t: "Before anyone knew", z: "t" },
+    { s: "k-taste", c: "making", t: "The first taste test", z: "t" }
+  ]
 };

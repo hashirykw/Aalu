@@ -1,8 +1,8 @@
-<!-- {"title":"Checkout | Order Aalu burgers & fries, Karachi","desc":"Check out your Aalu order: delivery or pickup, cash or card. Smash burgers on potato buns, fries and loaded aalu.","ogtitle":"Your Aalu order is one tap away.","ogdesc":"Burgers on potato buns, fries and loaded aalu. Delivery or pickup.","og":"og-order","ogalt":"Aalu order card with fries and a burger","active":"order","scripts":["assets/js/order.js"]} -->
+<!-- {"title":"Your bag | Aalu takeaway, DHA Phase 8 Karachi","desc":"Build your Aalu takeaway order: fries, loaded bowls, kumpir and burgers. Pick up and pay at the counter in DHA Phase 8.","ogtitle":"Your Aalu bag.","ogdesc":"Fries, bowls, kumpir and burgers. Pick up at the counter.","og":"og-order","ogalt":"Aalu takeaway order with fries and onion rings","active":"order","scripts":["assets/js/order.js"]} -->
 <section class="page-hero" style="padding-bottom:20px">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="menu.html">Menu</a><span aria-hidden="true">/</span><span>Checkout</span></nav>
-    <h1 class="h2" style="font-size:clamp(44px,6vw,84px)">Checkout.</h1>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="menu.html">Menu</a><span aria-hidden="true">/</span><span>Your bag</span></nav>
+    <h1 class="h2" style="font-size:clamp(44px,6vw,84px)">Your bag.</h1>
   </div>
 </section>
 
@@ -16,45 +16,38 @@
         <div><h2 class="h2" style="font-size:clamp(32px,4vw,52px)">Bag khaali hai.</h2><p style="margin:10px 0 18px;color:#3d352d">Nothing to check out yet. Aalu lelo, then come back.</p><a class="btn btn-ink btn-lg" href="menu.html">Open the menu</a></div>
       </div>
       <div class="shead" style="margin-top:56px"><div><h2 class="h2" style="font-size:clamp(30px,3.6vw,46px)">Quick picks</h2><p>One tap adds it to your bag.</p></div></div>
-      <div class="grid-items" data-items="og-smash,crispy-aalu,classic-fries,cheese-pull"></div>
+      <div class="grid-items" data-items="signature,kumpir,special-one,onion-rings"></div>
     </div>
 
     <form class="order-grid" id="orderForm" novalidate hidden>
       <div>
         <div class="card panel">
-          <h2><span class="n">1</span>How do you want it?</h2>
-          <div class="seg" role="radiogroup" aria-label="Delivery or pickup">
-            <input type="radio" name="mode" id="mD" value="delivery" checked><label for="mD">Delivery</label>
-            <input type="radio" name="mode" id="mP" value="pickup"><label for="mP">Pickup</label>
-          </div>
+          <h2><span class="n">1</span>Pick up at the counter</h2>
+          <p style="margin:0">Shop No. 1, Lane 1, Al Murtaza Commercial, DHA Phase 8. Aalu ghar tak abhi nahi aa sakta: it's dine-in and takeaway only during the soft launch.</p>
         </div>
         <div class="card panel">
           <h2><span class="n">2</span>Your details</h2>
           <div class="row2">
-            <div class="field"><label for="oName">Full name</label><input class="input" id="oName" name="name" autocomplete="name" required placeholder="Ayesha Khan"><span class="msg">Add your name so the rider knows who to call.</span></div>
+            <div class="field"><label for="oName">Full name</label><input class="input" id="oName" name="name" autocomplete="name" required placeholder="Ayesha Khan"><span class="msg">Add your name so we can call it out.</span></div>
             <div class="field"><label for="oPhone">Phone (WhatsApp)</label><input class="input" id="oPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="03xx xxxxxxx"><span class="msg">Enter a phone number with at least 10 digits.</span></div>
           </div>
-          <div class="addr">
-            <div class="field"><label for="oAddr">Delivery address</label><textarea class="input" id="oAddr" name="address" autocomplete="street-address" required placeholder="House, street, block, area"></textarea><span class="msg">Add the address so we know where to bring your aalu.</span></div>
-          </div>
           <div class="row2">
-            <div class="field"><span class="lbl" id="whenL">When?</span><select data-select id="oWhen" name="when" aria-labelledby="whenL"><option>As soon as possible (35–45 min)</option><option>In about 1 hour</option><option>In about 2 hours</option><option>Tonight, 8–9 pm</option><option>Tonight, 9–10 pm</option></select></div>
-            <div class="field"><span class="lbl" id="payL">Payment</span><select data-select id="oPay" name="pay" aria-labelledby="payL"><option>Cash on delivery</option><option>Card on delivery</option><option>Bank transfer / Raast</option></select></div>
+            <div class="field"><span class="lbl" id="whenL">When?</span><select data-select id="oWhen" name="when" aria-labelledby="whenL"><option>As soon as possible</option><option>In about 1 hour</option><option>In about 2 hours</option><option>Later tonight</option></select></div>
+            <div class="field"><span class="lbl" id="payL">Payment</span><select data-select id="oPay" name="pay" aria-labelledby="payL"><option>Cash at the counter</option><option>Card at the counter</option></select></div>
           </div>
-          <div class="field" style="margin:0"><label for="oNote">Note for the kitchen <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea class="input" id="oNote" name="note" placeholder="Extra crispy, no onions, allergies, call when outside…"></textarea></div>
+          <div class="field" style="margin:0"><label for="oNote">Note for the kitchen <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea class="input" id="oNote" name="note" placeholder="Extra crispy, no onions, allergies…"></textarea></div>
         </div>
       </div>
 
       <aside class="card panel summary" aria-labelledby="sumH">
         <h2 id="sumH"><span class="n">3</span>Your bag</h2>
         <div id="sumLines"></div>
-        <div class="upsell" id="sumUpsell" hidden><img src="assets/img/fries-classic-sm.webp" alt="Classic fries" width="56" height="56"><p>Burger without fries? Hum judge karenge.</p><button class="btn btn-sm btn-ink" type="button" data-add="classic-fries">Add Rs. 450</button></div>
+        <div class="upsell" id="sumUpsell" hidden><img src="assets/img/p-thick-cut-sm.webp" alt="Thick cut fries" width="56" height="56"><p>Aalu place pe, bina aalu ke? Hum judge karenge.</p><button class="btn btn-sm btn-ink" type="button" data-add="thick-cut">Add Rs. 180</button></div>
         <div style="margin-top:16px">
           <div class="sum"><span>Subtotal</span><b id="sSub">Rs. 0</b></div>
-          <div class="sum"><span>Delivery</span><b id="sDel">Rs. 0</b></div>
           <div class="sum total"><span>Total</span><span id="sTot">Rs. 0</span></div>
         </div>
-        <button class="btn btn-sky btn-lg" type="submit" style="width:100%" id="placeBtn">Place order</button>
+        <button class="btn btn-sky btn-lg" type="submit" style="width:100%" id="placeBtn">Send pickup order</button>
         <p id="orderNote" style="font-size:13px;color:var(--muted);margin:12px 0 0;text-align:center"></p>
         <a href="menu.html" style="display:block;text-align:center;margin-top:10px;font-weight:600;font-family:var(--f-display)">+ Add more aalu</a>
       </aside>

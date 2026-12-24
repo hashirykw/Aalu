@@ -52,19 +52,22 @@ Live at **https://aalu.nexlyr.solutions** (static site, deploy the repo root on 
 
 | Page | File | What's on it |
 |---|---|---|
-| Home | `index.html` | 3D potato hero, Mashal, menu picks, reels, price band |
-| Menu | `menu.html` | 19 items in 4 sections, sort dropdown, popups with extras and dips |
-| Checkout | `order.html` | Delivery or pickup, details, summary, order confirmation |
-| Mashal | `story.html` | Bio cards, the 4-reel story timeline, the crew |
-| Visit | `visit.html` | Location coming soon, notify form, FAQ, contact form |
-
-Everywhere: falling-potato preloader, Day/Night switch, cart drawer, Aalu Bot chat (small or full screen), cookie bar, themed scrollbar and dropdowns.
+| Home | `index.html` | Logo hero with the 3D spinning table, dish theatre (real clips), burger trio, kumpir, Mashal, gallery wall, team notes, reels |
+| Menu | `menu.html` | 13 dishes in 5 groups, from Aalu's own menu reels |
+| Your bag | `order.html` | Takeaway only (preview mode until WhatsApp is set) |
+| Gallery | `gallery.html` | 31 photos and clips, filters, full-screen viewer |
+| Mashal | `story.html` | Bio cards, story timeline, the crew |
+| Visit | `visit.html` | Address, soft-launch hours, map, FAQ, contact form |
 
 **Edit content**
-- Menu items, prices, extras, dips and the WhatsApp number: `assets/js/data.js`. Prices are placeholders until the client confirms them.
-- To send orders to WhatsApp, set `WHATSAPP: "92XXXXXXXXXX"` in `data.js`. Until then checkout runs in preview mode and says so.
+- Menu, prices, hours, gallery and the WhatsApp number: `assets/js/data.js`. `price: null` shows "Price at counter".
+- **Prices to confirm with the client:** 650 / 1,199 / 180 come from a visitor's review; 400 / 999 / 250 come from the Foodpanda listing. The rest are unknown.
+- **Hours to confirm:** they come from the Google listing, not from Aalu.
 - Page text lives in `src/pages/*.html`. Shared nav, footer, chat and cookie bar live in `tools/build.py`. After editing, run `python3 tools/build.py`.
 - OG images: `python3 -m http.server 8765` in the repo root, then `python3 tools/og.py`. Bump `V` in `tools/build.py` to bust share caches.
+
+**Images**
+- `p-*` dish photos and `d-*` cutouts are real frames from Aalu's menu reels, relit and upscaled. `m-*` and `k-*` are stills from the brand reels. `assets/clips/` are the same dishes in motion.
 
 ## Repo layout
 

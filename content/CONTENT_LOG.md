@@ -28,6 +28,17 @@ Oldest first. "Grid cover" is what shows on the profile grid.
 - **What happens:** handheld, lo-fi tasting in the space under blue neon. Reactions: "api that's really f*cking good", "oop-", "that's really good".
 - **Role:** social proof and raw reaction.
 
+### 05: Menu reveal, fries and bowls
+- **File:** `reels/05-menu-fries-bowls.mp4` · 0:32 · 4:3 copy
+- **What happens:** 3 fries (skin on, signature, thick cut), 4 preset bowls (garlic butter parsley, garlic mushroom cheese, chicken cheese, beef smash), kumpir, sides (onion rings, Nashville mozzarella sticks), "or build your own".
+
+### 06: Menu reveal, burgers
+- **File:** `reels/06-menu-burgers.mp4` · 0:14 · 4:3 copy
+- **What happens:** Oklahoma, Mushroom Melt, The Special One.
+
+### Team notes (static posts, Dec 2026)
+- "Worth the wait" (14 Dec), "Aalu ghar tak abhi nahi aa sakta" (about 17 Dec, no delivery or Foodpanda yet), "Itna pyaar?" (about 21 Dec, soft launch and waits).
+
 ---
 
 ## Template for new entries
